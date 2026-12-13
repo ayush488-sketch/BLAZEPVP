@@ -95,6 +95,7 @@ public class PvpDuelManager implements CommandExecutor, Listener {
         m.gamemode = inv.gamemode; m.rounds = inv.rounds; m.arena = arena; m.kit = kit;
         matches.put(challenger.getUniqueId(), m);
         matches.put(target.getUniqueId(), m);
+        isolateMatches();
 
         // countdown 3s then teleport
         final Player c = challenger, t = target;
@@ -144,6 +145,7 @@ public class PvpDuelManager implements CommandExecutor, Listener {
             m.active = false;
             matches.remove(m.p1); matches.remove(m.p2);
             arenas.reset(m.arena);
+            for (Player pl : Bukkit.getOnlinePlayers()) for (Player other : Bukkit.getOnlinePlayers()) pl.showPlayer(plugin, other);
             String wName = (m.wins1 > m.wins2) ? Bukkit.getOfflinePlayer(m.p1).getName() : Bukkit.getOfflinePlayer(m.p2).getName();
             if (m.wins1 == m.wins2) {
                 // draw
@@ -177,6 +179,24 @@ public class PvpDuelManager implements CommandExecutor, Listener {
                     }
                 }
             }.runTaskLater(plugin, 60L);
+        }
+    }
+
+    public void isolateMatches() {
+        Set<UUID> allMatch = new HashSet<>();
+        for (Match m : new HashSet<>(matches.values())) { allMatch.add(m.p1); allMatch.add(m.p2); }
+        Set<Match> unique = new HashSet<>(matches.values());
+        for (Match m : unique) {
+            Set<UUID> thisMatch = new HashSet<>(); thisMatch.add(m.p1); thisMatch.add(m.p2);
+            for (UUID u1 : thisMatch) {
+                Player p1 = Bukkit.getPlayer(u1);
+                if (p1 == null) continue;
+                for (UUID u2 : allMatch) {
+                    if (thisMatch.contains(u2)) continue;
+                    Player p2 = Bukkit.getPlayer(u2);
+                    if (p2 != null) p1.hidePlayer(plugin, p2);
+                }
+            }
         }
     }
 }

@@ -86,4 +86,40 @@ public class ArenaManager {
     public void resetAll() {
         for (Arena a : all.values()) a.inUse = false;
     }
+
+    /** Create a default arena covering spawn so duels can run without manual setup. */
+    public void ensureDefaultArena() {
+        if (!all.isEmpty()) return;
+        org.bukkit.World w = org.bukkit.Bukkit.getWorlds().isEmpty() ? null : org.bukkit.Bukkit.getWorlds().get(0);
+        if (w == null) return;
+        org.bukkit.Location s = w.getSpawnLocation();
+        Arena a = new Arena();
+        a.name = "defaultarena"; a.category = "duel"; a.world = w.getName();
+        a.x1 = s.getX() - 10; a.y1 = s.getY(); a.z1 = s.getZ() - 10;
+        a.x2 = s.getX() + 10; a.y2 = s.getY() + 5; a.z2 = s.getZ() + 10;
+        a.spawn1 = s.clone().add(2, 0, 0);
+        a.spawn2 = s.clone().add(-2, 0, 0);
+        a.kit = "default";
+        all.put(a.name, a);
+        arenasByKit.computeIfAbsent("default", k -> new ArrayList<>()).add(a);
+    }
+
+    public void ensureDefaultPartyArena() {
+        // create a party arena if none with category party
+        boolean has = false;
+        for (Arena a : all.values()) if ("party".equals(a.category)) { has = true; break; }
+        if (has) return;
+        org.bukkit.World w = org.bukkit.Bukkit.getWorlds().isEmpty() ? null : org.bukkit.Bukkit.getWorlds().get(0);
+        if (w == null) return;
+        org.bukkit.Location s = w.getSpawnLocation();
+        Arena a = new Arena();
+        a.name = "defaultpartyarena"; a.category = "party"; a.world = w.getName();
+        a.x1 = s.getX() - 15; a.y1 = s.getY(); a.z1 = s.getZ() - 15;
+        a.x2 = s.getX() + 15; a.y2 = s.getY() + 5; a.z2 = s.getZ() + 15;
+        a.spawn1 = s.clone().add(3, 0, 0);
+        a.spawn2 = s.clone().add(-3, 0, 0);
+        a.kit = "default";
+        all.put(a.name, a);
+        arenasByKit.computeIfAbsent("default", k -> new ArrayList<>()).add(a);
+    }
 }

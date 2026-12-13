@@ -300,6 +300,12 @@ commands:
   editduelkit:
     description: Edit a duel kit
     usage: /editduelkit <kitname>
+  editkit:
+    description: Edit a kit in a GUI
+    usage: /editkit <kitname>
+  kits:
+    description: Open the kits GUI
+    usage: /kits
   createffa:
     description: Create an FFA kit
     usage: /createffa kit <kitname>

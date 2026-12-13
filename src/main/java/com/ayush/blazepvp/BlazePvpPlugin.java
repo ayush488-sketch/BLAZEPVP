@@ -29,6 +29,8 @@ import com.ayush.blazepvp.config.ConfigManager;
 import com.ayush.blazepvp.data.PlayerDataManager;
 import com.ayush.blazepvp.pvp.ArenaManager;
 import com.ayush.blazepvp.pvp.KitManager;
+import com.ayush.blazepvp.pvp.KitEditorManager;
+import com.ayush.blazepvp.pvp.KitsGuiManager;
 import com.ayush.blazepvp.pvp.PvpDuelManager;
 import com.ayush.blazepvp.pvp.FfaManager;
 import com.ayush.blazepvp.pvp.PartyManager;
@@ -100,6 +102,8 @@ public final class BlazePvpPlugin extends JavaPlugin {
     private KothManager kothManager;
     private ArenaManager arenaManager;
     private KitManager kitManager;
+    private KitEditorManager kitEditorManager;
+    private KitsGuiManager kitsGuiManager;
     private PvpDuelManager pvpDuelManager;
     private FfaManager ffaManager;
     private PartyManager partyManager;
@@ -422,10 +426,16 @@ public final class BlazePvpPlugin extends JavaPlugin {
 
     private void registerPvpModule() {
         this.arenaManager = new ArenaManager(this);
+        this.arenaManager.ensureDefaultArena();
+        this.arenaManager.ensureDefaultPartyArena();
         this.kitManager = new KitManager(this);
         this.pvpDuelManager = new PvpDuelManager(this, arenaManager, kitManager);
         this.ffaManager = new FfaManager(this, arenaManager, kitManager);
-        this.partyManager = new PartyManager(this);
+        this.partyManager = new PartyManager(this, arenaManager);
+        this.kitEditorManager = new KitEditorManager(this, kitManager);
+        getServer().getPluginManager().registerEvents(kitEditorManager, this);
+        this.kitsGuiManager = new KitsGuiManager(this, kitManager);
+        getServer().getPluginManager().registerEvents(kitsGuiManager, this);
         this.pvpStatsManager = new PvpStatsManager(this);
         getServer().getPluginManager().registerEvents(pvpStatsManager, this);
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -434,6 +444,7 @@ public final class BlazePvpPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(pvpDuelManager, this);
         getServer().getPluginManager().registerEvents(ffaManager, this);
+        getServer().getPluginManager().registerEvents(partyManager, this);
 
         // Leave-spectator barrier: right-click the barrier to return to survival.
         getServer().getPluginManager().registerEvents(new org.bukkit.event.Listener() {
@@ -485,6 +496,8 @@ public final class BlazePvpPlugin extends JavaPlugin {
         registerCommand("createkit", new KitCommand(this, kitManager, "duel"), null);
         registerCommand("deletekit", new KitCommand(this, kitManager, "duel"), null);
         registerCommand("editduelkit", new KitCommand(this, kitManager, "duel"), null);
+        registerCommand("editkit", kitEditorManager, null);
+        registerCommand("kits", kitsGuiManager, null);
         registerCommand("createffa", new KitCommand(this, kitManager, "ffa"), null);
         registerCommand("ffakit", new KitCommand(this, kitManager, "ffa"), null);
         registerCommand("createkitparty", new KitCommand(this, kitManager, "party"), null);
