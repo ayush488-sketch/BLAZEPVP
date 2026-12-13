@@ -107,7 +107,12 @@ public class FfaManager implements CommandExecutor, Listener {
             if (kit != null) {
                 PlayerInventory inv = p.getInventory();
                 for (ItemStack it : kit.contents) if (it != null) inv.removeItem(it.clone());
-                for (ItemStack it : kit.armor) if (it != null) inv.removeItem(it.clone());
+                ItemStack[] armor = inv.getArmorContents();
+                for (int i = 0; i < 4 && i < kit.armor.length; i++) {
+                    if (kit.armor[i] != null && armor[i] != null && armor[i].isSimilar(kit.armor[i])) armor[i] = null;
+                }
+                inv.setArmorContents(armor);
+                if (kit.offhand != null && inv.getItemInOffHand() != null && inv.getItemInOffHand().isSimilar(kit.offhand)) inv.setItemInOffHand(null);
                 if (kit.offhand != null) inv.removeItem(kit.offhand.clone());
             }
         }, 5L);
