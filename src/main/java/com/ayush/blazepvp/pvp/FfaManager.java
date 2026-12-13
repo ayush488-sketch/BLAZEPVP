@@ -11,6 +11,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
@@ -116,5 +118,21 @@ public class FfaManager implements CommandExecutor, Listener {
                 if (kit.offhand != null) inv.removeItem(kit.offhand.clone());
             }
         }, 5L);
+    }
+
+    @EventHandler
+    public void onInvClick(InventoryClickEvent e) {
+        if (!(e.getWhoClicked() instanceof Player p)) return;
+        Location loc = p.getLocation();
+        if (loc.getWorld() == null) return;
+        if (loc.distance(loc.getWorld().getSpawnLocation()) <= 8) e.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onInvDrag(InventoryDragEvent e) {
+        if (!(e.getWhoClicked() instanceof Player p)) return;
+        Location loc = p.getLocation();
+        if (loc.getWorld() == null) return;
+        if (loc.distance(loc.getWorld().getSpawnLocation()) <= 8) e.setCancelled(true);
     }
 }
