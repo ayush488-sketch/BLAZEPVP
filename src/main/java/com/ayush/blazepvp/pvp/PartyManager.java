@@ -202,8 +202,10 @@ public class PartyManager implements CommandExecutor, Listener {
             UUID winner = target.alive1.isEmpty() ? target.party2 : target.party1;
             Player w = Bukkit.getPlayer(winner);
             String wname = (w != null) ? w.getName() : "Party";
-            for (UUID u : parties.get(target.party1).members) { Player pl = Bukkit.getPlayer(u); if (pl != null) pl.sendMessage(ChatColor.GOLD + wname + " party won the match!"); }
-            for (UUID u : parties.get(target.party2).members) { Player pl = Bukkit.getPlayer(u); if (pl != null) pl.sendMessage(ChatColor.GOLD + wname + " party won the match!"); }
+            Party pp1 = parties.get(target.party1);
+            Party pp2 = parties.get(target.party2);
+            if (pp1 != null) for (UUID u : pp1.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) pl.sendMessage(ChatColor.GOLD + wname + " party won the match!"); }
+            if (pp2 != null) for (UUID u : pp2.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) pl.sendMessage(ChatColor.GOLD + wname + " party won the match!"); }
             target.arena.inUse = false;
             matches.remove(target);
             // restore visibility
