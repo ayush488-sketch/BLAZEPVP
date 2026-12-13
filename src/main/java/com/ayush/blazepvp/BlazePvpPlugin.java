@@ -119,30 +119,11 @@ public final class BlazePvpPlugin extends JavaPlugin {
         }
 
         registerAdminCommand();
-        registerBountyModule();
-        registerLeaderboardModule();
-        registerOreModule();
-        registerCoinflipModule();
-        registerKillModule();
-        registerEnchantmentModule();
-        registerMailModule();
-        registerEnderChestModule();
-        registerShopAndSpawnerModule();
-        registerAfkModule();
-        registerQuestModule();
-        registerRewardsModule();
-        registerStatsModule();
         registerPvpModule();
-        registerSpecialToolsModule();
         registerSessionModule();
-        registerWarpsModule();
         registerMaintenanceModule();
-        registerSocialModule();
         registerAntiAltModule();
         registerAntiXrayModule();
-        registerKothModule();
-        registerChatModule();
-        registerLandsModule();
         registerPlaceholders();
         startAutoSaveTask();
     }
