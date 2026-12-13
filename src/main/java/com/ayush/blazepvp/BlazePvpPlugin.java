@@ -434,6 +434,24 @@ public final class BlazePvpPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(pvpDuelManager, this);
         getServer().getPluginManager().registerEvents(ffaManager, this);
+
+        // Leave-spectator barrier: right-click the barrier to return to survival.
+        getServer().getPluginManager().registerEvents(new org.bukkit.event.Listener() {
+            @org.bukkit.event.EventHandler
+            public void onInteract(org.bukkit.event.player.PlayerInteractEvent e) {
+                org.bukkit.entity.Player p = e.getPlayer();
+                if (p.getGameMode() != org.bukkit.GameMode.SPECTATOR) return;
+                if (e.getItem() == null || e.getItem().getType() != org.bukkit.Material.BARRIER) return;
+                p.setGameMode(org.bukkit.GameMode.SURVIVAL);
+                p.sendMessage(org.bukkit.ChatColor.GREEN + "You left spectator mode.");
+                e.setCancelled(true);
+            }
+        }, this);
+
+        // 30-minute auto arena reset.
+        getServer().getScheduler().runTaskTimer(this, () -> {
+            if (arenaManager != null) arenaManager.resetAll();
+        }, 30L * 60L * 20L, 30L * 60L * 20L);
         // wand listener for arenas
         getServer().getPluginManager().registerEvents(new org.bukkit.event.Listener() {
             @EventHandler

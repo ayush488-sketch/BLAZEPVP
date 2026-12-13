@@ -81,4 +81,9 @@ public class ArenaManager {
     }
 
     public void reset(Arena a) { a.inUse = false; }
+
+    /** Reset all arenas (used by the 30-minute auto reset). */
+    public void resetAll() {
+        for (Arena a : all.values()) a.inUse = false;
+    }
 }
