@@ -116,8 +116,8 @@ public class PvpDuelManager implements CommandExecutor, Listener {
 
     private void teleportMatch(Match m) {
         Player p1 = Bukkit.getPlayer(m.p1), p2 = Bukkit.getPlayer(m.p2);
-        if (p1 != null && m.arena.spawn1 != null) { p1.teleport(m.arena.spawn1); kits.apply(m.kit, p1); }
-        if (p2 != null && m.arena.spawn2 != null) { p2.teleport(m.arena.spawn2); kits.apply(m.kit, p2); }
+        if (p1 != null && m.arena.spawn1 != null) { p1.setGameMode(GameMode.SURVIVAL); p1.teleport(m.arena.spawn1); kits.apply(m.kit, p1); p1.setHealth(p1.getMaxHealth()); p1.setFoodLevel(20); }
+        if (p2 != null && m.arena.spawn2 != null) { p2.setGameMode(GameMode.SURVIVAL); p2.teleport(m.arena.spawn2); kits.apply(m.kit, p2); p2.setHealth(p2.getMaxHealth()); p2.setFoodLevel(20); }
     }
 
     private void decline(Player target) {
@@ -174,7 +174,7 @@ public class PvpDuelManager implements CommandExecutor, Listener {
                         Location sp = m.p1.equals(loser.getUniqueId()) ? m.arena.spawn1 : m.arena.spawn2;
                         if (sp != null) loser.teleport(sp);
                         kits.apply(m.kit, loser);
-                        loser.setHealth(20);
+                        loser.setHealth(loser.getMaxHealth());
                         loser.setGameMode(GameMode.SURVIVAL);
                     }
                 }

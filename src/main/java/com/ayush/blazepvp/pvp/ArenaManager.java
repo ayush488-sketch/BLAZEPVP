@@ -122,4 +122,21 @@ public class ArenaManager {
         all.put(a.name, a);
         arenasByKit.computeIfAbsent("default", k -> new ArrayList<>()).add(a);
     }
+
+    public void ensureDefaultFfaArena() {
+        boolean has = false;
+        for (Arena a : all.values()) if ("ffa".equals(a.category)) { has = true; break; }
+        if (has) return;
+        org.bukkit.World w = org.bukkit.Bukkit.getWorlds().isEmpty() ? null : org.bukkit.Bukkit.getWorlds().get(0);
+        if (w == null) return;
+        org.bukkit.Location s = w.getSpawnLocation();
+        Arena a = new Arena();
+        a.name = "defaultffaarena"; a.category = "ffa"; a.world = w.getName();
+        a.x1 = s.getX() - 12; a.y1 = s.getY(); a.z1 = s.getZ() - 12;
+        a.x2 = s.getX() + 12; a.y2 = s.getY() + 5; a.z2 = s.getZ() + 12;
+        a.spawn1 = s.clone();
+        a.kit = "default";
+        all.put(a.name, a);
+        arenasByKit.computeIfAbsent("default", k -> new ArrayList<>()).add(a);
+    }
 }

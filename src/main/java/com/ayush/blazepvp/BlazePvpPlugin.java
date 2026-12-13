@@ -426,8 +426,12 @@ public final class BlazePvpPlugin extends JavaPlugin {
 
     private void registerPvpModule() {
         this.arenaManager = new ArenaManager(this);
-        this.arenaManager.ensureDefaultArena();
-        this.arenaManager.ensureDefaultPartyArena();
+        getServer().getScheduler().runTaskLater(this, () -> {
+            this.arenaManager.ensureDefaultArena();
+            this.arenaManager.ensureDefaultPartyArena();
+            this.arenaManager.ensureDefaultFfaArena();
+            getLogger().info("Default arenas ensured. Count: " + this.arenaManager.all().size());
+        }, 1L);
         this.kitManager = new KitManager(this);
         this.pvpDuelManager = new PvpDuelManager(this, arenaManager, kitManager);
         this.ffaManager = new FfaManager(this, arenaManager, kitManager);

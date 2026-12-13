@@ -157,8 +157,8 @@ public class PartyManager implements CommandExecutor, Listener {
                 if (partyArena == null) { p.sendMessage(ChatColor.RED + "No free party arena."); return true; }
                 partyArena.inUse = true;
                 // teleport
-                for (UUID u : p1.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) pl.teleport(partyArena.spawn1); }
-                for (UUID u : p2.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) pl.teleport(partyArena.spawn2); }
+                for (UUID u : p1.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) { pl.setGameMode(GameMode.SURVIVAL); pl.teleport(partyArena.spawn1); pl.setHealth(pl.getMaxHealth()); pl.setFoodLevel(20); } }
+                for (UUID u : p2.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) { pl.setGameMode(GameMode.SURVIVAL); pl.teleport(partyArena.spawn2); pl.setHealth(pl.getMaxHealth()); pl.setFoodLevel(20); } }
                 PartyMatch m = new PartyMatch();
                 m.arena = partyArena; m.party1 = challenger.getUniqueId(); m.party2 = p.getUniqueId();
                 m.alive1 = new HashSet<>(p1.members); m.alive2 = new HashSet<>(p2.members);
