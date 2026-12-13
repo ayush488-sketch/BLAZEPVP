@@ -97,6 +97,19 @@ public class PartyManager implements CommandExecutor {
                 parties.remove(p.getUniqueId());
                 p.sendMessage(ChatColor.GREEN + "You have successfully disbanded this party!");
             }
+            case "chat" -> {
+                if (args.length < 2) { p.sendMessage(ChatColor.YELLOW + "Usage: /party chat <message>"); return true; }
+                Party party = getParty(p);
+                if (party == null) { p.sendMessage(ChatColor.RED + "Not in a party."); return true; }
+                StringBuilder sb = new StringBuilder();
+                for (int i = 1; i < args.length; i++) { if (i > 1) sb.append(' '); sb.append(args[i]); }
+                String msg = sb.toString();
+                for (UUID u : party.members) {
+                    Player pl = Bukkit.getPlayer(u);
+                    if (pl != null) pl.sendMessage(ChatColor.AQUA + "[Party] " + p.getName() + ": " + ChatColor.WHITE + msg);
+                }
+                return true;
+            }
             case "info" -> {
                 Party party = getParty(p);
                 if (party == null) { p.sendMessage(ChatColor.RED + "Not in a party."); return true; }
