@@ -46,6 +46,7 @@ public class FfaManager implements CommandExecutor, Listener {
         m.players.add(p.getUniqueId()); m.alive.add(p.getUniqueId());
         if (m.arena.spawn1 != null) p.teleport(m.arena.spawn1);
         kits.apply(kit, p);
+        kits.playPopAnimation(p, kit);
         p.sendMessage(ChatColor.GREEN + "Joined FFA: " + kitName);
         return true;
     }

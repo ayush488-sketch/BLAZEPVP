@@ -76,16 +76,16 @@ public class PvpDuelManager implements CommandExecutor, Listener {
         Player challenger = Bukkit.getPlayer(inv.challenger);
         if (challenger == null) { target.sendMessage(ChatColor.RED + "Challenger offline."); return; }
 
-        // totem animation for both
-        totemAnimation(challenger, inv.gamemode);
-        totemAnimation(target, inv.gamemode);
+        // find kit
+        KitManager.Kit kit = kits.get(inv.gamemode);
+        if (kit == null) kit = kits.get("default");
+
+        // pop animation for both (editable per kit in kits.yml)
+        kits.playPopAnimation(challenger, kit);
+        kits.playPopAnimation(target, kit);
 
         challenger.sendMessage(ChatColor.GREEN + target.getName() + " has accepted your duel request.");
         target.sendMessage(ChatColor.GREEN + "You have accepted the duel request from " + challenger.getName() + ".");
-
-        // find arena
-        KitManager.Kit kit = kits.get(inv.gamemode);
-        if (kit == null) kit = kits.get("default");
         Arena arena = arenas.getFreeArena(inv.gamemode);
         if (arena == null) { challenger.sendMessage(ChatColor.RED + "All arenas are currently full please wait!"); target.sendMessage(ChatColor.RED + "All arenas are currently full please wait!"); return; }
         arena.inUse = true;
@@ -130,17 +130,6 @@ public class PvpDuelManager implements CommandExecutor, Listener {
         }
     }
 
-    private void totemAnimation(Player p, String gm) {
-        Location loc = p.getLocation().add(0, 1, 0);
-        if (gm.toLowerCase().contains("crystal")) {
-            p.getWorld().spawnParticle(Particle.END_ROD, loc, 30, 0.5, 0.5, 0.5, 0.1);
-            p.playSound(p.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1f, 1f);
-            // spawn end crystal visual? Use falling block? Just particle+sound
-        } else {
-            p.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, loc, 30, 0.5, 0.5, 0.5, 0.1);
-            p.playSound(p.getLocation(), Sound.ITEM_TOTEM_USE, 1f, 1f);
-        }
-    }
 
     @EventHandler
     public void onDeath(PlayerDeathEvent e) {
