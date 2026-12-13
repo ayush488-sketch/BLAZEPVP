@@ -290,22 +290,8 @@ warps:
   teleported: "%prefix%&aYou arrived at &6%warp%&a."
   list: "%prefix%&eWarps: &f%warps%"
 
-# Lifesteal
-lifesteal:
-  heart-gain: "&a&lCONGRATULATIONS, &e%player%&a!\n&aYou got &e%amount% &aheart(s)!"
-  at-max: "&cYou are already at the max of %max% hearts."
-  lost-heart: "&cYou lost &e%amount% &cheart(s)."
-  killed-heart: "&aYou gained &e%amount% &aheart(s)."
-  no-gain: "&7You gain no hearts from this kill (anti farm)."
-  withdraw-disabled: "&cWithdrawing hearts is disabled."
-  withdraw-cooldown: "&cWait &e%seconds%s &cbefore withdrawing again."
-  withdraw-min: "&cYou cannot withdraw below &e%min% &chearts."
-  withdraw-success: "&aYou withdrew &e%amount% &aheart(s)."
-  revived: "&aYou have been revived with &e%amount% &ahearts."
-  revived-broadcast: "&a&l%player% &r&ahas been revived!"
-  revive-ritual-start: "&6&lA REVIVE BEACON RITUAL HAS BEEN STARTED!"
-  revive-ritual-ready: "&a&lThe revive beacon is ready! Right-click it to revive a player."
-  revive-none: "&cNo eliminated players to revive."
+# Anti-alt
+antialt:
   sus-alert: "&c&l[SUS] &e%player% &7was flagged: &f%reason% &7(score: %score%)"
 
 # Login streak
@@ -328,7 +314,6 @@ guide:
   lines:
     - "&e1. &f/shardshop &7- Buy items, gear and spawners with shards."
     - "&e2. &f/rtp &7- Teleport to a random location."
-    - "&e3. &f/lifesteal &7- View your hearts. Withdraw a heart or open the heart top."
     - "&e4. &f/quests &7- Open the quest menu. 1000+ quests to complete."
     - "&e5. &f/sell &7- Sell items for money."
     - "&e6. &f/kill &7- Kill yourself. I recommend not doing that."

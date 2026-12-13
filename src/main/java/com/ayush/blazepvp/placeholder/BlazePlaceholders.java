@@ -16,14 +16,10 @@ public final class BlazePlaceholders extends PlaceholderExpansion {
     private final BlazePvpPlugin plugin;
     private final PlayerDataManager dataManager;
     private final KothManager kothManager;
-    private final com.ayush.blazepvp.lifesteal.LifeStealManager lifeStealManager;
-
-    public BlazePlaceholders(BlazePvpPlugin plugin, PlayerDataManager dataManager, KothManager kothManager,
-                             com.ayush.blazepvp.lifesteal.LifeStealManager lifeStealManager) {
+    public BlazePlaceholders(BlazePvpPlugin plugin, PlayerDataManager dataManager, KothManager kothManager) {
         this.plugin = plugin;
         this.dataManager = dataManager;
         this.kothManager = kothManager;
-        this.lifeStealManager = lifeStealManager;
     }
 
     @Override
@@ -61,18 +57,13 @@ public final class BlazePlaceholders extends PlaceholderExpansion {
             case "best_killstreak" -> String.valueOf(dataManager.getBestKillstreak(player.getUniqueId()));
             case "playtime_hours" -> String.format(Locale.US, "%.1f", dataManager.getPlaytimeSeconds(player.getUniqueId()) / 3600.0);
             case "completed_quests" -> String.valueOf(dataManager.getCompletedQuests(player.getUniqueId()).size());
-            case "hearts", "life", "lifesteal", "lifesteal_hearts", "hearts_current" ->
-                    lifeStealManager == null ? "0" : String.valueOf(lifeStealManager.getHearts(player.getUniqueId()));
-            case "hearts_max", "max_hearts", "heart_limit" ->
-                    lifeStealManager == null ? "0" : String.valueOf(lifeStealManager.getMaxHearts());
-            case "hearts_min", "min_hearts" ->
-                    lifeStealManager == null ? "0" : String.valueOf(lifeStealManager.getMinHearts());
-            case "hearts_starting", "starting_hearts" ->
-                    lifeStealManager == null ? "0" : String.valueOf(lifeStealManager.getStartingHearts());
-            case "hearts_bar", "hearts_symbols" -> heartBar(player);
-            case "eliminated", "heart_banned" ->
-                    lifeStealManager == null ? "false" : String.valueOf(lifeStealManager.isEliminated(player.getUniqueId()));
-            case "ban_time", "heart_ban_time" -> banTimeLeft(player);
+            case "hearts", "life", "lifesteal", "lifesteal_hearts", "hearts_current" -> "0";
+            case "hearts_max", "max_hearts", "heart_limit" -> "0";
+            case "hearts_min", "min_hearts" -> "0";
+            case "hearts_starting", "starting_hearts" -> "0";
+            case "hearts_bar", "hearts_symbols" -> "";
+            case "eliminated", "heart_banned" -> "false";
+            case "ban_time", "heart_ban_time" -> "0";
             case "land_name", "land" -> landValue(player, "name");
             case "claims", "claims_used", "land_claims", "land_claims_used" -> landValue(player, "used");
             case "claims_limit", "land_claims_limit" -> landValue(player, "limit");
@@ -100,27 +91,11 @@ public final class BlazePlaceholders extends PlaceholderExpansion {
     }
 
     private String heartBar(Player player) {
-        if (lifeStealManager == null) {
-            return "";
-        }
-        int hearts = lifeStealManager.getHearts(player.getUniqueId());
-        return "\u2764".repeat(Math.max(0, Math.min(hearts, 40)));
+        return "";
     }
 
     private String banTimeLeft(Player player) {
-        if (lifeStealManager == null) {
-            return "0";
-        }
-        long until = lifeStealManager.getBanUntil(player.getUniqueId());
-        long left = until - System.currentTimeMillis();
-        if (left <= 0) {
-            return "0";
-        }
-        long minutes = left / 60_000L;
-        if (minutes >= 60) {
-            return (minutes / 60) + "h " + (minutes % 60) + "m";
-        }
-        return minutes + "m";
+        return "0";
     }
 
     private String landValue(Player player, String type) {

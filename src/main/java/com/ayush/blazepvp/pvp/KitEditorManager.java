@@ -34,10 +34,16 @@ public class KitEditorManager implements Listener, CommandExecutor {
         String name = args[0];
         KitManager.Kit k = kits.get(name);
         if (k == null) { p.sendMessage(ChatColor.RED + "Kit not found."); return true; }
-        Inventory inv = Bukkit.createInventory(p, 36, ChatColor.DARK_GREEN + "Edit Kit: " + name);
+        Inventory inv = Bukkit.createInventory(p, 45, ChatColor.DARK_GREEN + "Edit Kit: " + name);
         for (int i = 0; i < 36; i++) {
             if (k.contents[i] != null) inv.setItem(i, k.contents[i].clone());
         }
+        if (k.armor != null) {
+            for (int i = 0; i < 4; i++) {
+                if (k.armor[i] != null) inv.setItem(36 + i, k.armor[i].clone());
+            }
+        }
+        if (k.offhand != null) inv.setItem(40, k.offhand.clone());
         editing.put(p.getUniqueId(), name);
         editors.put(p.getUniqueId(), inv);
         p.openInventory(inv);
@@ -55,6 +61,8 @@ public class KitEditorManager implements Listener, CommandExecutor {
         KitManager.Kit k = kits.get(name);
         if (k == null) { editing.remove(p.getUniqueId()); editors.remove(p.getUniqueId()); return; }
         for (int i = 0; i < 36; i++) k.contents[i] = inv.getItem(i);
+        for (int i = 0; i < 4; i++) k.armor[i] = inv.getItem(36 + i);
+        k.offhand = inv.getItem(40);
         kits.put(k);
         p.sendMessage(ChatColor.GREEN + "Kit saved: " + name);
         editing.remove(p.getUniqueId());

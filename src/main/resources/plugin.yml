@@ -243,9 +243,6 @@ commands:
     description: Toggle maintenance mode or allow a player to join
     usage: /maintenance <add <player>|on|off>
 
-  lifesteal:
-    description: LifeSteal hearts, withdraw, revive beacon, leaderboard
-    usage: /ls <help|hearts|withdraw|top|checkcraft|version> [player] [amount]
     aliases: [ls, life, hearts]
 
   sus:
@@ -350,38 +347,6 @@ permissions:
     default: true
   blazepvp.maintenance:
     default: op
-  blazepvp.lifesteal:
-    default: true
-  blazepvp.lifesteal.use:
-    default: true
-  blazepvp.lifesteal.withdraw:
-    default: true
-  blazepvp.lifesteal.checkcraft:
-    default: true
-  blazepvp.lifesteal.admin:
-    default: op
-  blazepvp.lifesteal.setheart:
-    default: op
-  blazepvp.lifesteal.giveheart:
-    default: op
-  blazepvp.lifesteal.takeheart:
-    default: op
-  blazepvp.lifesteal.setmaxhearts:
-    default: op
-  blazepvp.lifesteal.maxheartlimit:
-    default: op
-  blazepvp.lifesteal.setheartitem:
-    default: op
-  blazepvp.lifesteal.status:
-    default: op
-  blazepvp.lifesteal.revive:
-    default: op
-  blazepvp.lifesteal.eliminate:
-    default: op
-  blazepvp.lifesteal.reload:
-    default: op
-  blazepvp.lifesteal.beacon:
-    default: true
   blazepvp.sus:
     default: op
   blazepvp.antixray:

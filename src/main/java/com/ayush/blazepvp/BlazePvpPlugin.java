@@ -22,9 +22,9 @@ import com.ayush.blazepvp.listeners.LoginStreakListener;
 import com.ayush.blazepvp.coinflip.CoinflipCommand;
 import com.ayush.blazepvp.coinflip.CoinflipGui;
 import com.ayush.blazepvp.coinflip.CoinflipManager;
-import com.ayush.blazepvp.commands.BlazeLifeStealCommand;
 import com.ayush.blazepvp.commands.KillCommand;
 import com.ayush.blazepvp.commands.ShardPayCommand;
+import com.ayush.blazepvp.commands.BlazeLifeStealCommand;
 import com.ayush.blazepvp.config.ConfigManager;
 import com.ayush.blazepvp.data.PlayerDataManager;
 import com.ayush.blazepvp.pvp.ArenaManager;
@@ -49,10 +49,6 @@ import com.ayush.blazepvp.lands.LandsGui;
 import com.ayush.blazepvp.lands.LandsListener;
 import com.ayush.blazepvp.lands.LandsManager;
 import com.ayush.blazepvp.lands.LandsUpkeepTask;
-import com.ayush.blazepvp.lifesteal.LifeStealCommand;
-import com.ayush.blazepvp.lifesteal.LifeStealListener;
-import com.ayush.blazepvp.lifesteal.LifeStealManager;
-import com.ayush.blazepvp.lifesteal.ReviveBeaconManager;
 import com.ayush.blazepvp.koth.KothCommand;
 import com.ayush.blazepvp.koth.KothManager;
 import com.ayush.blazepvp.listeners.CombatShardToolListener;
@@ -96,9 +92,7 @@ public final class BlazePvpPlugin extends JavaPlugin {
     private WarpsManager warpsManager;
     private MaintenanceManager maintenanceManager;
     private NicknameManager nicknameManager;
-    private LifeStealManager lifeStealManager;
     private SuspicionManager suspicionManager;
-    private ReviveBeaconManager reviveBeaconManager;
     private AntiXrayManager antiXrayManager;
     private KothManager kothManager;
     private ArenaManager arenaManager;
@@ -145,7 +139,6 @@ public final class BlazePvpPlugin extends JavaPlugin {
         registerMaintenanceModule();
         registerSocialModule();
         registerAntiAltModule();
-        registerLifeStealModule();
         registerAntiXrayModule();
         registerKothModule();
         registerChatModule();
@@ -361,19 +354,6 @@ public final class BlazePvpPlugin extends JavaPlugin {
         registerCommand("sus", susCommand, null);
     }
 
-    private void registerLifeStealModule() {
-        this.lifeStealManager = new LifeStealManager(this, configManager);
-        if (suspicionManager != null) {
-            lifeStealManager.setSuspicionManager(suspicionManager);
-        }
-        this.reviveBeaconManager = new ReviveBeaconManager(this, configManager, lifeStealManager);
-        this.reviveBeaconManager.registerRecipe();
-        LifeStealCommand cmd = new LifeStealCommand(this, configManager, lifeStealManager, reviveBeaconManager);
-        registerCommand("lifesteal", cmd, cmd);
-        getServer().getPluginManager().registerEvents(new LifeStealListener(this, lifeStealManager, suspicionManager), this);
-        getServer().getPluginManager().registerEvents(reviveBeaconManager, this);
-    }
-
     private void registerAntiXrayModule() {
         this.antiXrayManager = new AntiXrayManager(this);
         this.antiXrayManager.apply();
@@ -517,7 +497,7 @@ public final class BlazePvpPlugin extends JavaPlugin {
             return;
         }
         try {
-            new BlazePlaceholders(this, playerDataManager, kothManager, lifeStealManager).register();
+            new BlazePlaceholders(this, playerDataManager, kothManager).register();
         } catch (Throwable throwable) {
             getLogger().warning("Could not register PlaceholderAPI placeholders: " + throwable.getMessage());
         }
@@ -629,14 +609,8 @@ public final class BlazePvpPlugin extends JavaPlugin {
         if (enderChestManager != null) {
             enderChestManager.saveAll();
         }
-        if (lifeStealManager != null) {
-            lifeStealManager.save();
-        }
         if (suspicionManager != null) {
             suspicionManager.save();
-        }
-        if (reviveBeaconManager != null) {
-            reviveBeaconManager.shutdown();
         }
         if (kothManager != null) {
             kothManager.shutdown();

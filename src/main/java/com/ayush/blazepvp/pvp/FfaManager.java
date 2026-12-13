@@ -123,6 +123,7 @@ public class FfaManager implements CommandExecutor, Listener {
     @EventHandler
     public void onInvClick(InventoryClickEvent e) {
         if (!(e.getWhoClicked() instanceof Player p)) return;
+        if (e.getInventory() != p.getInventory()) return;
         Location loc = p.getLocation();
         if (loc.getWorld() == null) return;
         if (loc.distance(loc.getWorld().getSpawnLocation()) <= 8) e.setCancelled(true);
@@ -131,6 +132,7 @@ public class FfaManager implements CommandExecutor, Listener {
     @EventHandler
     public void onInvDrag(InventoryDragEvent e) {
         if (!(e.getWhoClicked() instanceof Player p)) return;
+        if (e.getInventory() != p.getInventory()) return;
         Location loc = p.getLocation();
         if (loc.getWorld() == null) return;
         if (loc.distance(loc.getWorld().getSpawnLocation()) <= 8) e.setCancelled(true);

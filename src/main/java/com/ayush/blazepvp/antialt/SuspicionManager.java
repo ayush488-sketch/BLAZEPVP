@@ -85,7 +85,7 @@ public class SuspicionManager implements Listener {
         }
         saveSoon();
 
-        String alert = plugin.getConfigManager().getMessage("lifesteal.sus-alert",
+        String alert = plugin.getConfigManager().getMessage("antialt.sus-alert",
                 "&c&l[SUS] &e%player% &7flagged: &f%reason% &7(score %score%)")
                 .replace("%player%", suspect.name)
                 .replace("%reason%", line)
