@@ -12,6 +12,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 
 import java.util.*;
 
@@ -98,11 +99,17 @@ public class FfaManager implements CommandExecutor, Listener {
         double dist = to.distance(spawn);
         if (dist > 5) return;
         // leaving FFA via spawn
+        KitManager.Kit kit = ffaKits.get(p.getUniqueId());
         ffaPlayers.remove(p.getUniqueId());
         ffaKits.remove(p.getUniqueId());
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!p.isOnline()) return;
-            p.getInventory().clear();
+            if (kit != null) {
+                PlayerInventory inv = p.getInventory();
+                for (ItemStack it : kit.contents) if (it != null) inv.removeItem(it.clone());
+                for (ItemStack it : kit.armor) if (it != null) inv.removeItem(it.clone());
+                if (kit.offhand != null) inv.removeItem(kit.offhand.clone());
+            }
         }, 5L);
     }
 }
