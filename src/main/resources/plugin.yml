@@ -306,6 +306,9 @@ commands:
   kits:
     description: Open the kits GUI
     usage: /kits
+  setffaspawn:
+    description: Set FFA spawn (op)
+    usage: /setffaspawn
   createffa:
     description: Create an FFA kit
     usage: /createffa kit <kitname>

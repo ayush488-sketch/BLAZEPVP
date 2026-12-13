@@ -1,6 +1,7 @@
 package com.ayush.blazepvp.pvp;
 
 import com.ayush.blazepvp.BlazePvpPlugin;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -16,11 +17,15 @@ public class ArenaManager {
     private final Map<UUID, Location> wandPos1 = new HashMap<>();
     private final Map<UUID, Location> wandPos2 = new HashMap<>();
     private final File file;
+    private final File ffaSpawnFile;
+    private Location ffaSpawn;
 
     public ArenaManager(BlazePvpPlugin plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "arenas.yml");
+        this.ffaSpawnFile = new File(plugin.getDataFolder(), "ffa-spawn.yml");
         load();
+        loadFfaSpawn();
     }
 
     public void load() {
@@ -28,6 +33,26 @@ public class ArenaManager {
         YamlConfiguration c = YamlConfiguration.loadConfiguration(file);
         // simple: not fully serialized for brevity; keep in memory only for now
     }
+
+    private void loadFfaSpawn() {
+        if (!ffaSpawnFile.exists()) return;
+        YamlConfiguration c = YamlConfiguration.loadConfiguration(ffaSpawnFile);
+        String w = c.getString("world");
+        if (w == null) return;
+        org.bukkit.World world = Bukkit.getWorld(w);
+        if (world == null) return;
+        ffaSpawn = new Location(world, c.getDouble("x"), c.getDouble("y"), c.getDouble("z"));
+    }
+
+    public void setFfaSpawn(Location loc) {
+        ffaSpawn = loc.clone();
+        YamlConfiguration c = new YamlConfiguration();
+        c.set("world", loc.getWorld().getName());
+        c.set("x", loc.getX()); c.set("y", loc.getY()); c.set("z", loc.getZ());
+        try { c.save(ffaSpawnFile); } catch (Exception e) { plugin.getLogger().warning(e.getMessage()); }
+    }
+
+    public Location getFfaSpawn() { return ffaSpawn; }
 
     public void save() {
         // persist basic

@@ -14,6 +14,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,6 +35,7 @@ public class PvpDuelManager implements CommandExecutor, Listener {
         UUID p1, p2; String gamemode; int rounds; int wins1, wins2; int currentRound = 1;
         Arena arena; KitManager.Kit kit;
         boolean active = true;
+        String teamName;
     }
     private final Map<UUID, Match> matches = new ConcurrentHashMap<>();
 
@@ -87,14 +92,23 @@ public class PvpDuelManager implements CommandExecutor, Listener {
         challenger.sendMessage(ChatColor.GREEN + target.getName() + " has accepted your duel request.");
         target.sendMessage(ChatColor.GREEN + "You have accepted the duel request from " + challenger.getName() + ".");
         Arena arena = arenas.getFreeArena(inv.gamemode);
+        if (arena == null) arena = arenas.getArena("defaultarena");
         if (arena == null) { challenger.sendMessage(ChatColor.RED + "All arenas are currently full please wait!"); target.sendMessage(ChatColor.RED + "All arenas are currently full please wait!"); return; }
-        arena.inUse = true;
 
         Match m = new Match();
         m.p1 = challenger.getUniqueId(); m.p2 = target.getUniqueId();
         m.gamemode = inv.gamemode; m.rounds = inv.rounds; m.arena = arena; m.kit = kit;
         matches.put(challenger.getUniqueId(), m);
         matches.put(target.getUniqueId(), m);
+        // create scoreboard team for collision isolation
+        Scoreboard sb = Bukkit.getScoreboardManager().getMainScoreboard();
+        String tname = "duel_" + m.p1.toString().substring(0, 8);
+        Team team = sb.getTeam(tname);
+        if (team == null) team = sb.registerNewTeam(tname);
+        team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+        team.addEntry(challenger.getName());
+        team.addEntry(target.getName());
+        m.teamName = tname;
         isolateMatches();
 
         // countdown 3s then teleport
@@ -144,7 +158,10 @@ public class PvpDuelManager implements CommandExecutor, Listener {
             // match end
             m.active = false;
             matches.remove(m.p1); matches.remove(m.p2);
-            arenas.reset(m.arena);
+            if (m.teamName != null) {
+                Team t = Bukkit.getScoreboardManager().getMainScoreboard().getTeam(m.teamName);
+                if (t != null) t.unregister();
+            }
             for (Player pl : Bukkit.getOnlinePlayers()) for (Player other : Bukkit.getOnlinePlayers()) pl.showPlayer(plugin, other);
             String wName = (m.wins1 > m.wins2) ? Bukkit.getOfflinePlayer(m.p1).getName() : Bukkit.getOfflinePlayer(m.p2).getName();
             if (m.wins1 == m.wins2) {
@@ -198,5 +215,26 @@ public class PvpDuelManager implements CommandExecutor, Listener {
                 }
             }
         }
+    }
+
+    public Match getMatch(UUID u) { return matches.get(u); }
+
+    @EventHandler
+    public void onDamage(EntityDamageByEntityEvent e) {
+        if (!(e.getDamager() instanceof Player a) || !(e.getEntity() instanceof Player b)) return;
+        Match ma = matches.get(a.getUniqueId());
+        Match mb = matches.get(b.getUniqueId());
+        if (ma == null || mb == null) return;
+        if (ma != mb) e.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onInteractEntity(PlayerInteractEntityEvent e) {
+        Player a = e.getPlayer();
+        if (!(e.getRightClicked() instanceof Player b)) return;
+        Match ma = matches.get(a.getUniqueId());
+        Match mb = matches.get(b.getUniqueId());
+        if (ma == null || mb == null) return;
+        if (ma != mb) e.setCancelled(true);
     }
 }

@@ -31,6 +31,7 @@ import com.ayush.blazepvp.pvp.ArenaManager;
 import com.ayush.blazepvp.pvp.KitManager;
 import com.ayush.blazepvp.pvp.KitEditorManager;
 import com.ayush.blazepvp.pvp.KitsGuiManager;
+import com.ayush.blazepvp.pvp.SetFfaSpawnCommand;
 import com.ayush.blazepvp.pvp.PvpDuelManager;
 import com.ayush.blazepvp.pvp.FfaManager;
 import com.ayush.blazepvp.pvp.PartyManager;
@@ -502,6 +503,7 @@ public final class BlazePvpPlugin extends JavaPlugin {
         registerCommand("editduelkit", new KitCommand(this, kitManager, "duel"), null);
         registerCommand("editkit", kitEditorManager, null);
         registerCommand("kits", kitsGuiManager, null);
+        registerCommand("setffaspawn", new SetFfaSpawnCommand(this, arenaManager), null);
         registerCommand("createffa", new KitCommand(this, kitManager, "ffa"), null);
         registerCommand("ffakit", new KitCommand(this, kitManager, "ffa"), null);
         registerCommand("createkitparty", new KitCommand(this, kitManager, "party"), null);
