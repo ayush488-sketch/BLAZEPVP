@@ -92,6 +92,8 @@ public class FfaManager implements CommandExecutor, Listener {
         if (to == null) return;
         World w = to.getWorld();
         if (w == null) return;
+        Location ffa = getSpawn();
+        if (ffa != null && ffa.getWorld() == w && to.distance(ffa) <= 5) return;
         Location spawn = w.getSpawnLocation();
         double dist = to.distance(spawn);
         if (dist > 5) return;

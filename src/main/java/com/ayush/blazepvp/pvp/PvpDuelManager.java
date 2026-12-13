@@ -12,6 +12,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scoreboard.Scoreboard;
@@ -202,4 +204,40 @@ public class PvpDuelManager implements CommandExecutor, Listener {
         }
     }
 
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) {
+        Player p = e.getPlayer();
+        Match m = matches.get(p.getUniqueId());
+        if (m == null || !m.active) return;
+        forfeit(m, p);
+    }
+
+    @EventHandler
+    public void onTeleport(PlayerTeleportEvent e) {
+        Player p = e.getPlayer();
+        Match m = matches.get(p.getUniqueId());
+        if (m == null || !m.active) return;
+        Location to = e.getTo();
+        if (to == null || to.getWorld() == null) return;
+        // don't forfeit on respawn to arena spawns
+        if (m.arena.spawn1 != null && m.arena.spawn1.getWorld() == to.getWorld() && to.distance(m.arena.spawn1) <= 5) return;
+        if (m.arena.spawn2 != null && m.arena.spawn2.getWorld() == to.getWorld() && to.distance(m.arena.spawn2) <= 5) return;
+        Location spawn = to.getWorld().getSpawnLocation();
+        if (to.distance(spawn) > 5) return;
+        forfeit(m, p);
+    }
+
+    private void forfeit(Match m, Player quitter) {
+        m.active = false;
+        UUID winnerId = m.p1.equals(quitter.getUniqueId()) ? m.p2 : m.p1;
+        if (m.p1.equals(quitter.getUniqueId())) m.wins2 = m.rounds; else m.wins1 = m.rounds;
+        matches.remove(m.p1); matches.remove(m.p2);
+        arenas.reset(m.arena);
+        Player winner = Bukkit.getPlayer(winnerId);
+        if (winner != null) winner.sendTitle(ChatColor.GREEN + "VICTORY", "", 10, 40, 10);
+        quitter.sendTitle(ChatColor.RED + "DEFEAT", "", 10, 40, 10);
+        Bukkit.broadcastMessage(ChatColor.GOLD + "Duel ended: " + (winner != null ? winner.getName() : "opponent") + " won (forfeit).");
+        for (Player pl : Bukkit.getOnlinePlayers()) for (Player other : Bukkit.getOnlinePlayers()) pl.showPlayer(plugin, other);
+    }
 }
