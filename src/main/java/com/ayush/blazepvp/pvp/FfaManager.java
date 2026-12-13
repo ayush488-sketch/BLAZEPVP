@@ -10,6 +10,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
@@ -81,5 +82,25 @@ public class FfaManager implements CommandExecutor, Listener {
     public void onQuit(PlayerQuitEvent e) {
         ffaPlayers.remove(e.getPlayer().getUniqueId());
         ffaKits.remove(e.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
+    public void onTeleport(PlayerTeleportEvent e) {
+        Player p = e.getPlayer();
+        if (!ffaPlayers.contains(p.getUniqueId())) return;
+        Location to = e.getTo();
+        if (to == null) return;
+        World w = to.getWorld();
+        if (w == null) return;
+        Location spawn = w.getSpawnLocation();
+        double dist = to.distance(spawn);
+        if (dist > 5) return;
+        // leaving FFA via spawn
+        ffaPlayers.remove(p.getUniqueId());
+        ffaKits.remove(p.getUniqueId());
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!p.isOnline()) return;
+            p.getInventory().clear();
+        }, 5L);
     }
 }
