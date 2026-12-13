@@ -1,0 +1,539 @@
+name: BLAZEPVP
+version: '1.0.0'
+main: com.ayush.blazepvp.BlazePvpPlugin
+api-version: '1.21'
+authors: [Ayush]
+description: PvP plugin for PaperMC 1.21.11
+softdepend: [Vault, PlaceholderAPI, PvPManager, ExcellentCrates]
+loadbefore: [Essentials, EssentialsX]
+
+commands:
+  blazepvp:
+    description: Main BLAZELIFESTEAL admin command
+    usage: /blazepvp <reload|version|help>
+    aliases: [bcore]
+
+  quests:
+    description: Open Quests GUI or manage quest commands
+    usage: /quests [help|reload|version]
+    aliases: [quest]
+    permission: blazepvp.quests
+
+  coinflip:
+    description: Open Coinflip GUI or manage bets
+    usage: /coinflip [create <amount>|remove all|reload|version]
+    aliases: [cf]
+    permission: blazepvp.coinflip
+
+  bounty:
+    description: Place, remove, and view player bounties
+    usage: /bounty [add <player> <amount>|remove <player>|reload|version]
+    permission: blazepvp.bounty
+
+  bounties:
+    description: View bounty claim and death leaderboards
+    usage: /bounties leaderboard [claims|deaths]
+    permission: blazepvp.bounties
+
+  bal:
+    description: View your current balance
+    usage: /bal
+    aliases: [balance]
+    permission: blazepvp.balance
+
+  baltop:
+    description: Open the balance leaderboard
+    usage: /baltop
+    permission: blazepvp.balance
+
+  shardstop:
+    description: Open the shard leaderboard
+    usage: /shardstop
+    permission: blazepvp.shardstop
+
+  kill:
+    description: Open a confirmation menu to kill yourself
+    usage: /kill
+    permission: blazepvp.kill
+
+  customenchantment:
+    description: Give custom enchantment books (operators only)
+    usage: /customenchantment give <player> <type> <amount>
+    aliases: [customenchant]
+
+  mail:
+    description: Send mail to online or offline players or delete mail you sent
+    usage: /mail <send <player> <message>|delete all>
+    permission: blazepvp.mail
+
+  mails:
+    description: View your mailbox
+    usage: /mails
+    permission: blazepvp.mail
+
+  afkzone:
+    description: Manage AFK zones and wand
+    usage: /afkzone <create|delete|wand|help|reload|version>
+
+  shardshop:
+    description: Open the Shard and Spawner shop
+    usage: /shardshop
+    aliases: [afkshop]
+    permission: blazepvp.shardshop
+
+  daily:
+    description: Claim 24-hour daily shards
+    usage: /daily
+    permission: blazepvp.daily
+
+  dailyrewards:
+    description: Open Daily Rewards GUI
+    usage: /dailyrewards [help|reload|version]
+    permission: blazepvp.dailyrewards
+
+  playtimerewards:
+    description: Open 200-tier Playtime Rewards GUI
+    usage: /playtimerewards
+    permission: blazepvp.playtimerewards
+
+  stats:
+    description: View player statistics GUI
+    usage: /stats [player]
+    aliases: [profile]
+    permission: blazepvp.stats
+
+  level:
+    description: View player level or leaderboard
+    usage: /level [player|leaderboard]
+    permission: blazepvp.level
+
+  playtime:
+    description: View playtime or leaderboard
+    usage: /playtime [leaderboard]
+    permission: blazepvp.playtime
+
+  killstreak:
+    description: View killstreak or leaderboard
+    usage: /killstreak [player|leaderboard]
+    permission: blazepvp.killstreak
+
+  settings:
+    description: Open personal player settings GUI
+    usage: /settings
+    permission: blazepvp.settings
+
+  store:
+    description: View server store link
+    usage: /store
+    permission: blazepvp.info
+
+  youtube:
+    description: View server YouTube link
+    usage: /youtube
+    permission: blazepvp.info
+
+  media:
+    description: View media rank info
+    usage: /media
+    permission: blazepvp.info
+
+  medel:
+    description: Claim monthly 2 free skeleton spawners
+    usage: /medel
+    permission: blazepvp.medel
+
+  announcement:
+    description: Broadcast screen title and Ender Dragon sound
+    usage: /announcement <message>
+    aliases: [annoucement]
+
+  specialweapons:
+    description: Give custom special weapons and armor
+    usage: /specialweapons give <player> <type> <amount>
+
+  sellwand:
+    description: Give non-stackable Sellwands
+    usage: /sellwand give <player> <level> <amount>
+
+  claim:
+    description: Claim the chunk you stand in (or the chunk you face at a border)
+    usage: /claim [radius 0-4]
+    permission: blazepvp.lands.claim
+
+  bank:
+    description: Deposit or take money from your Land bank
+    usage: /bank <deposit|take> <amount>
+    permission: blazepvp.lands.bank
+
+  lands:
+    description: Complete Land Claiming, Nations and Wars GUI and commands
+    usage: /lands [menu|create|delete|claim|claims|unclaim|autoclaim|selection|view|map|trust|untrust|accept|deny|ban|unban|role|flag|subarea|spawn|setspawn|unstuck|wild|chat|bank|baltop|taxes|rent|sell|top|nation|war|admin|reload|help|here|list|inspect|rename|desc|transfer|kick|invite]
+    aliases: [land]
+    permission: blazepvp.lands
+
+  tag:
+    description: Create or delete tags, or open the tags menu
+    usage: /tag [create|delete] [name] [description]
+    permission: blazepvp.tags
+  tags:
+    description: Open the tags menu
+    usage: /tags
+    permission: blazepvp.tags
+  chatcolour:
+    description: Open the chat colour menu or manage chat colours
+    usage: /chatcolour [create <colour>|delete <slot>]
+    aliases: [chatcolor]
+    permission: blazepvp.chatcolour
+  namecolour:
+    description: Open the name colour menu or manage name colours
+    usage: /namecolour [create <colour>|delete <slot>]
+    aliases: [namecolor]
+    permission: blazepvp.namecolour
+  namecolours:
+    description: Open the name colour menu
+    usage: /namecolours
+    permission: blazepvp.namecolour
+  msg:
+    description: Send a private message
+    usage: /msg <player> <message>
+    aliases: [tell, whisper, w]
+    permission: blazepvp.msg
+  reply:
+    description: Reply to the last private message
+    usage: /reply <message>
+    aliases: [r]
+    permission: blazepvp.msg
+  ignore:
+    description: Ignore or unignore a player
+    usage: /ignore [player]
+    permission: blazepvp.ignore
+  chatgames:
+    description: Start, stop or reload chat games
+    usage: /chatgames <start|stop|reload>
+  pet:
+    description: Spawn a rideable pet (operators only)
+    usage: /pet <mob>
+  shardpay:
+    description: Pay virtual shards to another player
+    usage: /shardpay <player> <amount>
+    permission: blazepvp.shardpay
+
+  warps:
+    description: Open the warps GUI
+    usage: /warps
+    permission: blazepvp.warps
+  warp:
+    description: Teleport to a warp or manage warps
+    usage: /warp <name|create|delete|list>
+    permission: blazepvp.warps
+  nickname:
+    description: Set or reset your nickname
+    usage: /nickname <name|reset>
+    permission: blazepvp.nickname
+  report:
+    description: Report a player to the staff
+    usage: /report <player> <reason> or /report view
+    permission: blazepvp.report
+  guide:
+    description: View the server command guide
+    usage: /guide
+    permission: blazepvp.guide
+
+  maintenance:
+    description: Toggle maintenance mode or allow a player to join
+    usage: /maintenance <add <player>|on|off>
+
+  lifesteal:
+    description: LifeSteal hearts, withdraw, revive beacon, leaderboard
+    usage: /ls <help|hearts|withdraw|top|checkcraft|version> [player] [amount]
+    aliases: [ls, life, hearts]
+
+  sus:
+    description: Open the suspicious players menu (staff only)
+    usage: /sus [stop]
+    permission: blazepvp.sus
+
+  koth:
+    description: King of the Hill
+    usage: /koth <help|start|stop|setpos1|setpos2|settime|status|top|reload>
+    aliases: [kingofthehill]
+
+
+  duel:
+    description: Duel a player
+    usage: /duel <player> <gamemode> <rounds>
+    aliases: [1v1]
+  ffa:
+    description: Join FFA
+    usage: /ffa [kit]
+  party:
+    description: Party commands
+    usage: /party <create|invite|kick|leave|disband|info|accept|hostpublicparty>
+    aliases: [p]
+  hostpublicparty:
+    description: Host a public party
+    usage: /hostpublicparty
+  arena:
+    description: Arena management
+    usage: /arena <wand|create|setplayer1|setplayer2|link|delete|reset>
+  ffaarena:
+    description: FFA arena management
+    usage: /ffaarena <wand|create|setplayer1|setplayer2|link|delete>
+  partyarena:
+    description: Party arena management
+    usage: /partyarena <wand|create|setopponent1|setopponent2|link|delete|add>
+  duelarena:
+    description: Duel arena management
+    usage: /duelarena <delete>
+  duelarenaset:
+    description: Set additional arena for kit
+    usage: /duelarenaset <number> <kit>
+  arenareset:
+    description: Reset an arena
+    usage: /arenareset <arena> <category>
+  createkit:
+    description: Create a duel kit
+    usage: /createkit <kitname>
+  deletekit:
+    description: Delete a duel kit
+    usage: /deletekit <kitname>
+  editduelkit:
+    description: Edit a duel kit
+    usage: /editduelkit <kitname>
+  createffa:
+    description: Create an FFA kit
+    usage: /createffa kit <kitname>
+  ffakit:
+    description: Edit an FFA kit
+    usage: /ffakit edit <kitname>
+  createkitparty:
+    description: Create a party kit
+    usage: /createkitparty <kitname>
+  kiteditparty:
+    description: Edit a party kit
+    usage: /kiteditparty <kitname>
+
+
+permissions:
+  blazepvp.tags:
+    default: true
+  blazepvp.chatcolour:
+    default: true
+  blazepvp.namecolour:
+    default: true
+  blazepvp.msg:
+    default: true
+  blazepvp.ignore:
+    default: true
+  blazepvp.shardpay:
+    default: true
+  blazepvp.warps:
+    default: true
+  blazepvp.warps.admin:
+    default: op
+  blazepvp.nickname:
+    default: true
+  blazepvp.report:
+    default: true
+  blazepvp.report.view:
+    default: op
+  blazepvp.guide:
+    default: true
+  blazepvp.maintenance:
+    default: op
+  blazepvp.lifesteal:
+    default: true
+  blazepvp.lifesteal.use:
+    default: true
+  blazepvp.lifesteal.withdraw:
+    default: true
+  blazepvp.lifesteal.checkcraft:
+    default: true
+  blazepvp.lifesteal.admin:
+    default: op
+  blazepvp.lifesteal.setheart:
+    default: op
+  blazepvp.lifesteal.giveheart:
+    default: op
+  blazepvp.lifesteal.takeheart:
+    default: op
+  blazepvp.lifesteal.setmaxhearts:
+    default: op
+  blazepvp.lifesteal.maxheartlimit:
+    default: op
+  blazepvp.lifesteal.setheartitem:
+    default: op
+  blazepvp.lifesteal.status:
+    default: op
+  blazepvp.lifesteal.revive:
+    default: op
+  blazepvp.lifesteal.eliminate:
+    default: op
+  blazepvp.lifesteal.reload:
+    default: op
+  blazepvp.lifesteal.beacon:
+    default: true
+  blazepvp.sus:
+    default: op
+  blazepvp.antixray:
+    default: op
+  blazepvp.koth.admin:
+    default: op
+  blazepvp.chat.admin:
+    default: op
+  blazepvp.chatgames.admin:
+    default: op
+  blazepvp.pet:
+    default: op
+  blazepvp.admin:
+    default: op
+  blazepvp.quests:
+    default: true
+  blazepvp.quests.admin:
+    default: op
+  blazepvp.coinflip:
+    default: true
+  blazepvp.coinflip.admin:
+    default: op
+  blazepvp.bounty:
+    default: true
+  blazepvp.bounty.admin:
+    default: op
+  blazepvp.bounties:
+    default: true
+  blazepvp.balance:
+    default: true
+  blazepvp.shardstop:
+    default: true
+  blazepvp.kill:
+    default: true
+  blazepvp.customenchantment:
+    default: op
+  blazepvp.mail:
+    default: true
+  blazepvp.afkzone.admin:
+    default: op
+  blazepvp.shardshop:
+    default: true
+  blazepvp.daily:
+    default: true
+  blazepvp.dailyrewards:
+    default: true
+  blazepvp.dailyrewards.admin:
+    default: op
+  blazepvp.playtimerewards:
+    default: true
+  blazepvp.stats:
+    default: true
+  blazepvp.level:
+    default: true
+  blazepvp.playtime:
+    default: true
+  blazepvp.killstreak:
+    default: true
+  blazepvp.settings:
+    default: true
+  blazepvp.info:
+    default: true
+  blazepvp.medel:
+    default: true
+  blazepvp.announcement:
+    default: op
+  blazepvp.duel:
+    default: true
+  blazepvp.specialweapons:
+    default: op
+  blazepvp.sellwand:
+    default: op
+  blazepvp.lands:
+    default: true
+  blazepvp.lands.admin:
+    default: op
+  blazepvp.lands.bypass:
+    default: op
+  blazepvp.lands.wild:
+    default: true
+  blazepvp.lands.nation:
+    default: true
+  blazepvp.lands.war:
+    default: true
+
+  # One LuckPerms node for each /lands subcommand. Give or negate them per rank.
+  blazepvp.lands.view:
+    default: true
+  blazepvp.lands.create:
+    default: true
+  blazepvp.lands.delete:
+    default: true
+  blazepvp.lands.claim:
+    default: true
+  blazepvp.lands.claims:
+    default: true
+  blazepvp.lands.unclaim:
+    default: true
+  blazepvp.lands.autoclaim:
+    default: true
+  blazepvp.lands.selection:
+    default: true
+  blazepvp.lands.map:
+    default: true
+  blazepvp.lands.trust:
+    default: true
+  blazepvp.lands.untrust:
+    default: true
+  blazepvp.lands.accept:
+    default: true
+  blazepvp.lands.deny:
+    default: true
+  blazepvp.lands.ban:
+    default: true
+  blazepvp.lands.unban:
+    default: true
+  blazepvp.lands.role:
+    default: true
+  blazepvp.lands.flag:
+    default: true
+  blazepvp.lands.subarea:
+    default: true
+  blazepvp.lands.spawn:
+    default: true
+  blazepvp.lands.setspawn:
+    default: true
+  blazepvp.lands.unstuck:
+    default: true
+  blazepvp.lands.chat:
+    default: true
+  blazepvp.lands.bank:
+    default: true
+  blazepvp.lands.baltop:
+    default: true
+  blazepvp.lands.taxes:
+    default: true
+  blazepvp.lands.rent:
+    default: true
+  blazepvp.lands.sell:
+    default: true
+  blazepvp.lands.top:
+    default: true
+  blazepvp.lands.help:
+    default: true
+  blazepvp.lands.here:
+    default: true
+  blazepvp.lands.list:
+    default: true
+  blazepvp.lands.inspect:
+    default: true
+  blazepvp.lands.rename:
+    default: true
+  blazepvp.lands.desc:
+    default: true
+  blazepvp.lands.transfer:
+    default: true
+  blazepvp.lands.kick:
+    default: true
+  blazepvp.lands.invite:
+    default: true
+  blazepvp.lands.reload:
+    default: op
+  # Claim limit per rank: give the rank a node like blazepvp.lands.claims.50
+  # in LuckPerms. 0 means no limit. The highest node wins.

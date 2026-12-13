@@ -1,0 +1,32 @@
+enabled: true
+default-capture-time-seconds: 300
+min-players-in-region: 1
+contested-pause: true
+
+region:
+  world: world
+  pos1:
+    x: 0
+    y: 64
+    z: 0
+  pos2:
+    x: 0
+    y: 64
+    z: 0
+
+bossbar:
+  enabled: true
+  title: "&6&lKOTH &7- &e{player} &7capturing &e{name}"
+  color: YELLOW
+  style: SOLID
+
+announcements:
+  start: "&6&lKOTH &8» &e{name} &7has started! Capture the hill."
+  win: "&6&lKOTH &8» &e{player} &7has won &e{name}&7!"
+  stop: "&6&lKOTH &8» &e{name} &7has been stopped."
+
+rewards:
+  - "give {player} diamond 5"
+  - "eco give {player} 1000"
+
+leaderboard-size: 10

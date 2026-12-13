@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "minecraft:item/netherite_shovel"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1017
+      },
+      "model": "blazelifesteal:item/uranium_shovel"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1027
+      },
+      "model": "blazelifesteal:item/formidi_shovel"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1037
+      },
+      "model": "blazelifesteal:item/platinum_shovel"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "minecraft:item/netherite_axe"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1016
+      },
+      "model": "blazelifesteal:item/uranium_axe"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1026
+      },
+      "model": "blazelifesteal:item/formidi_axe"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1036
+      },
+      "model": "blazelifesteal:item/platinum_axe"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1052
+      },
+      "model": "blazelifesteal:item/shard_axe"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1075
+      },
+      "model": "blazelifesteal:item/blaze_axe"
+    }
+  ]
+}

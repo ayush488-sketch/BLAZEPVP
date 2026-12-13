@@ -1,0 +1,478 @@
+{
+  "format_version": 2,
+  "items": {
+    "minecraft:deepslate_diamond_ore": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:uranium_ore",
+        "bedrock_identifier": "blazelifesteal:uranium_ore",
+        "bedrock_options": {
+          "icon": "blazelifesteal:uranium_ore",
+          "creative_category": "items"
+        }
+      }
+    ],
+    "minecraft:deepslate_lapis_ore": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:formidi_ore",
+        "bedrock_identifier": "blazelifesteal:formidi_ore",
+        "bedrock_options": {
+          "icon": "blazelifesteal:formidi_ore",
+          "creative_category": "items"
+        }
+      }
+    ],
+    "minecraft:ancient_debris": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:platinum_ore",
+        "bedrock_identifier": "blazelifesteal:platinum_ore",
+        "bedrock_options": {
+          "icon": "blazelifesteal:platinum_ore",
+          "creative_category": "items"
+        }
+      }
+    ],
+    "minecraft:iron_ingot": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:uranium_ingot",
+        "bedrock_identifier": "blazelifesteal:uranium_ingot",
+        "bedrock_options": {
+          "icon": "blazelifesteal:uranium_ingot",
+          "creative_category": "items"
+        }
+      }
+    ],
+    "minecraft:netherite_scrap": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:formidi_scrap",
+        "bedrock_identifier": "blazelifesteal:formidi_scrap",
+        "bedrock_options": {
+          "icon": "blazelifesteal:formidi_scrap",
+          "creative_category": "items"
+        }
+      }
+    ],
+    "minecraft:netherite_ingot": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:formidi_ingot",
+        "bedrock_identifier": "blazelifesteal:formidi_ingot",
+        "bedrock_options": {
+          "icon": "blazelifesteal:formidi_ingot",
+          "creative_category": "items"
+        }
+      }
+    ],
+    "minecraft:gold_ingot": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:platinum_ingot",
+        "bedrock_identifier": "blazelifesteal:platinum_ingot",
+        "bedrock_options": {
+          "icon": "blazelifesteal:platinum_ingot",
+          "creative_category": "items"
+        }
+      }
+    ],
+    "minecraft:netherite_sword": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:shard_sword",
+        "bedrock_identifier": "blazelifesteal:shard_sword",
+        "bedrock_options": {
+          "icon": "blazelifesteal:shard_sword",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:blaze_sword",
+        "bedrock_identifier": "blazelifesteal:blaze_sword",
+        "bedrock_options": {
+          "icon": "blazelifesteal:blaze_sword",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:uranium_sword",
+        "bedrock_identifier": "blazelifesteal:uranium_sword",
+        "bedrock_options": {
+          "icon": "blazelifesteal:uranium_sword",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:formidi_sword",
+        "bedrock_identifier": "blazelifesteal:formidi_sword",
+        "bedrock_options": {
+          "icon": "blazelifesteal:formidi_sword",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:platinum_sword",
+        "bedrock_identifier": "blazelifesteal:platinum_sword",
+        "bedrock_options": {
+          "icon": "blazelifesteal:platinum_sword",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      }
+    ],
+    "minecraft:netherite_pickaxe": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:shard_pickaxe",
+        "bedrock_identifier": "blazelifesteal:shard_pickaxe",
+        "bedrock_options": {
+          "icon": "blazelifesteal:shard_pickaxe",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:uranium_pickaxe",
+        "bedrock_identifier": "blazelifesteal:uranium_pickaxe",
+        "bedrock_options": {
+          "icon": "blazelifesteal:uranium_pickaxe",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:formidi_pickaxe",
+        "bedrock_identifier": "blazelifesteal:formidi_pickaxe",
+        "bedrock_options": {
+          "icon": "blazelifesteal:formidi_pickaxe",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:platinum_pickaxe",
+        "bedrock_identifier": "blazelifesteal:platinum_pickaxe",
+        "bedrock_options": {
+          "icon": "blazelifesteal:platinum_pickaxe",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      }
+    ],
+    "minecraft:netherite_axe": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:shard_axe",
+        "bedrock_identifier": "blazelifesteal:shard_axe",
+        "bedrock_options": {
+          "icon": "blazelifesteal:shard_axe",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:blaze_axe",
+        "bedrock_identifier": "blazelifesteal:blaze_axe",
+        "bedrock_options": {
+          "icon": "blazelifesteal:blaze_axe",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:uranium_axe",
+        "bedrock_identifier": "blazelifesteal:uranium_axe",
+        "bedrock_options": {
+          "icon": "blazelifesteal:uranium_axe",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:formidi_axe",
+        "bedrock_identifier": "blazelifesteal:formidi_axe",
+        "bedrock_options": {
+          "icon": "blazelifesteal:formidi_axe",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:platinum_axe",
+        "bedrock_identifier": "blazelifesteal:platinum_axe",
+        "bedrock_options": {
+          "icon": "blazelifesteal:platinum_axe",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      }
+    ],
+    "minecraft:stick": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:sellwand_1",
+        "bedrock_identifier": "blazelifesteal:sellwand_1",
+        "bedrock_options": {
+          "icon": "blazelifesteal:sellwand_1",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:sellwand_2",
+        "bedrock_identifier": "blazelifesteal:sellwand_2",
+        "bedrock_options": {
+          "icon": "blazelifesteal:sellwand_2",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      }
+    ],
+    "minecraft:netherite_helmet": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:blaze_helmet",
+        "bedrock_identifier": "blazelifesteal:blaze_helmet",
+        "bedrock_options": {
+          "icon": "blazelifesteal:blaze_helmet",
+          "creative_category": "equipment"
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:uranium_helmet",
+        "bedrock_identifier": "blazelifesteal:uranium_helmet",
+        "bedrock_options": {
+          "icon": "blazelifesteal:uranium_helmet",
+          "creative_category": "equipment"
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:formidi_helmet",
+        "bedrock_identifier": "blazelifesteal:formidi_helmet",
+        "bedrock_options": {
+          "icon": "blazelifesteal:formidi_helmet",
+          "creative_category": "equipment"
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:platinum_helmet",
+        "bedrock_identifier": "blazelifesteal:platinum_helmet",
+        "bedrock_options": {
+          "icon": "blazelifesteal:platinum_helmet",
+          "creative_category": "equipment"
+        }
+      }
+    ],
+    "minecraft:netherite_chestplate": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:blaze_chestplate",
+        "bedrock_identifier": "blazelifesteal:blaze_chestplate",
+        "bedrock_options": {
+          "icon": "blazelifesteal:blaze_chestplate",
+          "creative_category": "equipment"
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:uranium_chestplate",
+        "bedrock_identifier": "blazelifesteal:uranium_chestplate",
+        "bedrock_options": {
+          "icon": "blazelifesteal:uranium_chestplate",
+          "creative_category": "equipment"
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:formidi_chestplate",
+        "bedrock_identifier": "blazelifesteal:formidi_chestplate",
+        "bedrock_options": {
+          "icon": "blazelifesteal:formidi_chestplate",
+          "creative_category": "equipment"
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:platinum_chestplate",
+        "bedrock_identifier": "blazelifesteal:platinum_chestplate",
+        "bedrock_options": {
+          "icon": "blazelifesteal:platinum_chestplate",
+          "creative_category": "equipment"
+        }
+      }
+    ],
+    "minecraft:netherite_leggings": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:blaze_leggings",
+        "bedrock_identifier": "blazelifesteal:blaze_leggings",
+        "bedrock_options": {
+          "icon": "blazelifesteal:blaze_leggings",
+          "creative_category": "equipment"
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:uranium_leggings",
+        "bedrock_identifier": "blazelifesteal:uranium_leggings",
+        "bedrock_options": {
+          "icon": "blazelifesteal:uranium_leggings",
+          "creative_category": "equipment"
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:formidi_leggings",
+        "bedrock_identifier": "blazelifesteal:formidi_leggings",
+        "bedrock_options": {
+          "icon": "blazelifesteal:formidi_leggings",
+          "creative_category": "equipment"
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:platinum_leggings",
+        "bedrock_identifier": "blazelifesteal:platinum_leggings",
+        "bedrock_options": {
+          "icon": "blazelifesteal:platinum_leggings",
+          "creative_category": "equipment"
+        }
+      }
+    ],
+    "minecraft:netherite_boots": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:blaze_boots",
+        "bedrock_identifier": "blazelifesteal:blaze_boots",
+        "bedrock_options": {
+          "icon": "blazelifesteal:blaze_boots",
+          "creative_category": "equipment"
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:uranium_boots",
+        "bedrock_identifier": "blazelifesteal:uranium_boots",
+        "bedrock_options": {
+          "icon": "blazelifesteal:uranium_boots",
+          "creative_category": "equipment"
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:formidi_boots",
+        "bedrock_identifier": "blazelifesteal:formidi_boots",
+        "bedrock_options": {
+          "icon": "blazelifesteal:formidi_boots",
+          "creative_category": "equipment"
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:platinum_boots",
+        "bedrock_identifier": "blazelifesteal:platinum_boots",
+        "bedrock_options": {
+          "icon": "blazelifesteal:platinum_boots",
+          "creative_category": "equipment"
+        }
+      }
+    ],
+    "minecraft:netherite_shovel": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:uranium_shovel",
+        "bedrock_identifier": "blazelifesteal:uranium_shovel",
+        "bedrock_options": {
+          "icon": "blazelifesteal:uranium_shovel",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:formidi_shovel",
+        "bedrock_identifier": "blazelifesteal:formidi_shovel",
+        "bedrock_options": {
+          "icon": "blazelifesteal:formidi_shovel",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:platinum_shovel",
+        "bedrock_identifier": "blazelifesteal:platinum_shovel",
+        "bedrock_options": {
+          "icon": "blazelifesteal:platinum_shovel",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      }
+    ],
+    "minecraft:netherite_hoe": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:uranium_hoe",
+        "bedrock_identifier": "blazelifesteal:uranium_hoe",
+        "bedrock_options": {
+          "icon": "blazelifesteal:uranium_hoe",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:formidi_hoe",
+        "bedrock_identifier": "blazelifesteal:formidi_hoe",
+        "bedrock_options": {
+          "icon": "blazelifesteal:formidi_hoe",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "blazelifesteal:platinum_hoe",
+        "bedrock_identifier": "blazelifesteal:platinum_hoe",
+        "bedrock_options": {
+          "icon": "blazelifesteal:platinum_hoe",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      }
+    ],
+    "minecraft:netherite_spear": [
+      {
+        "type": "definition",
+        "model": "blazelifesteal:primal_spear",
+        "bedrock_identifier": "blazelifesteal:primal_spear",
+        "bedrock_options": {
+          "icon": "blazelifesteal:primal_spear",
+          "creative_category": "items",
+          "display_handheld": true
+        }
+      }
+    ]
+  }
+}

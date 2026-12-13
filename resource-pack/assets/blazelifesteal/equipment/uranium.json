@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "blazelifesteal:uranium"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "blazelifesteal:uranium"
+      }
+    ]
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "resource_pack_name": "blazelifesteal",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "blazelifesteal:uranium_ore": {
+      "textures": "textures/items/uranium_ore"
+    },
+    "blazelifesteal:formidi_ore": {
+      "textures": "textures/items/formidi_ore"
+    },
+    "blazelifesteal:platinum_ore": {
+      "textures": "textures/items/platinum_ore"
+    },
+    "blazelifesteal:uranium_ingot": {
+      "textures": "textures/items/uranium_ingot"
+    },
+    "blazelifesteal:formidi_scrap": {
+      "textures": "textures/items/formidi_scrap"
+    },
+    "blazelifesteal:formidi_ingot": {
+      "textures": "textures/items/formidi_ingot"
+    },
+    "blazelifesteal:platinum_ingot": {
+      "textures": "textures/items/platinum_ingot"
+    },
+    "blazelifesteal:shard_sword": {
+      "textures": "textures/items/shard_sword"
+    },
+    "blazelifesteal:shard_pickaxe": {
+      "textures": "textures/items/shard_pickaxe"
+    },
+    "blazelifesteal:shard_axe": {
+      "textures": "textures/items/shard_axe"
+    },
+    "blazelifesteal:sellwand_1": {
+      "textures": "textures/items/sellwand_1"
+    },
+    "blazelifesteal:sellwand_2": {
+      "textures": "textures/items/sellwand_2"
+    },
+    "blazelifesteal:blaze_helmet": {
+      "textures": "textures/items/blaze_helmet"
+    },
+    "blazelifesteal:blaze_chestplate": {
+      "textures": "textures/items/blaze_chestplate"
+    },
+    "blazelifesteal:blaze_leggings": {
+      "textures": "textures/items/blaze_leggings"
+    },
+    "blazelifesteal:blaze_boots": {
+      "textures": "textures/items/blaze_boots"
+    },
+    "blazelifesteal:blaze_sword": {
+      "textures": "textures/items/blaze_sword"
+    },
+    "blazelifesteal:blaze_axe": {
+      "textures": "textures/items/blaze_axe"
+    },
+    "blazelifesteal:uranium_helmet": {
+      "textures": "textures/items/uranium_helmet"
+    },
+    "blazelifesteal:uranium_chestplate": {
+      "textures": "textures/items/uranium_chestplate"
+    },
+    "blazelifesteal:uranium_leggings": {
+      "textures": "textures/items/uranium_leggings"
+    },
+    "blazelifesteal:uranium_boots": {
+      "textures": "textures/items/uranium_boots"
+    },
+    "blazelifesteal:uranium_sword": {
+      "textures": "textures/items/uranium_sword"
+    },
+    "blazelifesteal:uranium_pickaxe": {
+      "textures": "textures/items/uranium_pickaxe"
+    },
+    "blazelifesteal:uranium_axe": {
+      "textures": "textures/items/uranium_axe"
+    },
+    "blazelifesteal:uranium_shovel": {
+      "textures": "textures/items/uranium_shovel"
+    },
+    "blazelifesteal:uranium_hoe": {
+      "textures": "textures/items/uranium_hoe"
+    },
+    "blazelifesteal:formidi_helmet": {
+      "textures": "textures/items/formidi_helmet"
+    },
+    "blazelifesteal:formidi_chestplate": {
+      "textures": "textures/items/formidi_chestplate"
+    },
+    "blazelifesteal:formidi_leggings": {
+      "textures": "textures/items/formidi_leggings"
+    },
+    "blazelifesteal:formidi_boots": {
+      "textures": "textures/items/formidi_boots"
+    },
+    "blazelifesteal:formidi_sword": {
+      "textures": "textures/items/formidi_sword"
+    },
+    "blazelifesteal:formidi_pickaxe": {
+      "textures": "textures/items/formidi_pickaxe"
+    },
+    "blazelifesteal:formidi_axe": {
+      "textures": "textures/items/formidi_axe"
+    },
+    "blazelifesteal:formidi_shovel": {
+      "textures": "textures/items/formidi_shovel"
+    },
+    "blazelifesteal:formidi_hoe": {
+      "textures": "textures/items/formidi_hoe"
+    },
+    "blazelifesteal:platinum_helmet": {
+      "textures": "textures/items/platinum_helmet"
+    },
+    "blazelifesteal:platinum_chestplate": {
+      "textures": "textures/items/platinum_chestplate"
+    },
+    "blazelifesteal:platinum_leggings": {
+      "textures": "textures/items/platinum_leggings"
+    },
+    "blazelifesteal:platinum_boots": {
+      "textures": "textures/items/platinum_boots"
+    },
+    "blazelifesteal:platinum_sword": {
+      "textures": "textures/items/platinum_sword"
+    },
+    "blazelifesteal:platinum_pickaxe": {
+      "textures": "textures/items/platinum_pickaxe"
+    },
+    "blazelifesteal:platinum_axe": {
+      "textures": "textures/items/platinum_axe"
+    },
+    "blazelifesteal:platinum_shovel": {
+      "textures": "textures/items/platinum_shovel"
+    },
+    "blazelifesteal:platinum_hoe": {
+      "textures": "textures/items/platinum_hoe"
+    },
+    "blazelifesteal:primal_spear": {
+      "textures": "textures/items/primal_spear"
+    }
+  }
+}

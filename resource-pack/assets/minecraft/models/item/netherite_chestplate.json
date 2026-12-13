@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/netherite_chestplate"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1011
+      },
+      "model": "blazelifesteal:item/uranium_chestplate"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1021
+      },
+      "model": "blazelifesteal:item/formidi_chestplate"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1031
+      },
+      "model": "blazelifesteal:item/platinum_chestplate"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1071
+      },
+      "model": "blazelifesteal:item/blaze_chestplate"
+    }
+  ]
+}

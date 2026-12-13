@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "blazelifesteal:formidi"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "blazelifesteal:formidi"
+      }
+    ]
+  }
+}
