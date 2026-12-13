@@ -82,6 +82,54 @@ commands:
     description: Edit a party kit
     usage: /kiteditparty <kitname>
 
+  tag:
+    description: Chat tags
+    usage: /tag
+  tags:
+    description: Chat tags
+    usage: /tags
+  chatcolour:
+    description: Chat colour
+    usage: /chatcolour
+  namecolour:
+    description: Name colour
+    usage: /namecolour
+  namecolours:
+    description: Name colours
+    usage: /namecolours
+  msg:
+    description: Private message
+    usage: /msg <player> <message>
+  reply:
+    description: Reply to last message
+    usage: /reply <message>
+  pet:
+    description: Pet
+    usage: /pet
+  killstreak:
+    description: Killstreak info
+    usage: /killstreak
+  settings:
+    description: Player settings
+    usage: /settings
+  store:
+    description: Store info
+    usage: /store
+  youtube:
+    description: YouTube info
+    usage: /youtube
+  media:
+    description: Media info
+    usage: /media
+  announcement:
+    description: Broadcast announcement
+    usage: /announcement <message>
+  mail:
+    description: Mail
+    usage: /mail
+  mails:
+    description: Mails
+    usage: /mails
 permissions:
   blazepvp.tags:
     default: true

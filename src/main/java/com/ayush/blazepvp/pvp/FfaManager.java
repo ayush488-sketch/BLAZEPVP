@@ -24,6 +24,7 @@ public class FfaManager implements CommandExecutor, Listener {
     private final KitManager kits;
     private final Set<UUID> ffaPlayers = new HashSet<>();
     private final Map<UUID, KitManager.Kit> ffaKits = new HashMap<>();
+    private final Map<UUID, KitManager.Kit> leavingKits = new HashMap<>();
 
     public FfaManager(BlazePvpPlugin plugin, ArenaManager arenas, KitManager kits) {
         this.plugin = plugin; this.arenas = arenas; this.kits = kits;
@@ -104,37 +105,57 @@ public class FfaManager implements CommandExecutor, Listener {
         KitManager.Kit kit = ffaKits.get(p.getUniqueId());
         ffaPlayers.remove(p.getUniqueId());
         ffaKits.remove(p.getUniqueId());
+        if (kit != null) leavingKits.put(p.getUniqueId(), kit);
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!p.isOnline()) return;
-            if (kit != null) {
+            KitManager.Kit k = leavingKits.remove(p.getUniqueId());
+            if (k == null) k = kit;
+            if (k != null) {
                 PlayerInventory inv = p.getInventory();
-                for (ItemStack it : kit.contents) if (it != null) inv.removeItem(it.clone());
+                for (ItemStack it : k.contents) if (it != null) inv.removeItem(it.clone());
                 ItemStack[] armor = inv.getArmorContents();
-                for (int i = 0; i < 4 && i < kit.armor.length; i++) {
-                    if (kit.armor[i] != null && armor[i] != null && armor[i].isSimilar(kit.armor[i])) armor[i] = null;
+                for (int i = 0; i < 4 && i < k.armor.length; i++) {
+                    if (k.armor[i] != null && armor[i] != null && armor[i].isSimilar(k.armor[i])) armor[i] = null;
                 }
                 inv.setArmorContents(armor);
-                if (kit.offhand != null && inv.getItemInOffHand() != null && inv.getItemInOffHand().isSimilar(kit.offhand)) inv.setItemInOffHand(null);
-                if (kit.offhand != null) inv.removeItem(kit.offhand.clone());
+                if (k.offhand != null && inv.getItemInOffHand() != null && inv.getItemInOffHand().isSimilar(k.offhand)) inv.setItemInOffHand(null);
+                if (k.offhand != null) inv.removeItem(k.offhand.clone());
             }
         }, 5L);
     }
 
+    private boolean isKitItem(KitManager.Kit kit, ItemStack item) {
+        if (kit == null || item == null) return false;
+        if (kit.contents != null) for (ItemStack it : kit.contents) if (it != null && it.isSimilar(item)) return true;
+        if (kit.armor != null) for (ItemStack it : kit.armor) if (it != null && it.isSimilar(item)) return true;
+        if (kit.offhand != null && kit.offhand.isSimilar(item)) return true;
+        return false;
+    }
     @EventHandler
     public void onInvClick(InventoryClickEvent e) {
         if (!(e.getWhoClicked() instanceof Player p)) return;
-        if (e.getInventory() != p.getInventory()) return;
         Location loc = p.getLocation();
         if (loc.getWorld() == null) return;
-        if (loc.distance(loc.getWorld().getSpawnLocation()) <= 8) e.setCancelled(true);
+        boolean atSpawn = loc.distance(loc.getWorld().getSpawnLocation()) <= 8;
+        KitManager.Kit kit = leavingKits.get(p.getUniqueId());
+        // block moving kit items at spawn in any inventory
+        if (atSpawn && kit != null) {
+            if (isKitItem(kit, e.getCurrentItem()) || isKitItem(kit, e.getCursor())) e.setCancelled(true);
+        }
+        // existing spawn inventory lock for player's own inventory
+        if (e.getInventory() == p.getInventory() && atSpawn) e.setCancelled(true);
     }
 
     @EventHandler
     public void onInvDrag(InventoryDragEvent e) {
         if (!(e.getWhoClicked() instanceof Player p)) return;
-        if (e.getInventory() != p.getInventory()) return;
         Location loc = p.getLocation();
         if (loc.getWorld() == null) return;
-        if (loc.distance(loc.getWorld().getSpawnLocation()) <= 8) e.setCancelled(true);
+        boolean atSpawn = loc.distance(loc.getWorld().getSpawnLocation()) <= 8;
+        KitManager.Kit kit = leavingKits.get(p.getUniqueId());
+        if (atSpawn && kit != null) {
+            for (ItemStack it : e.getNewItems().values()) if (isKitItem(kit, it)) { e.setCancelled(true); return; }
+        }
+        if (e.getInventory() == p.getInventory() && atSpawn) e.setCancelled(true);
     }
 }

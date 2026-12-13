@@ -3,7 +3,6 @@ package com.ayush.blazepvp.stats;
 import com.ayush.blazepvp.BlazePvpPlugin;
 import com.ayush.blazepvp.config.ConfigManager;
 import com.ayush.blazepvp.data.PlayerDataManager;
-import com.ayush.blazepvp.spawners.VirtualSpawnerManager;
 import org.bukkit.*;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -24,13 +23,11 @@ public final class StatsModule implements Listener {
     private final BlazePvpPlugin plugin;
     private final ConfigManager configManager;
     private final PlayerDataManager dataManager;
-    private final VirtualSpawnerManager spawnerManager;
 
-    public StatsModule(BlazePvpPlugin plugin, ConfigManager configManager, PlayerDataManager dataManager, VirtualSpawnerManager spawnerManager) {
+    public StatsModule(BlazePvpPlugin plugin, ConfigManager configManager, PlayerDataManager dataManager) {
         this.plugin = plugin;
         this.configManager = configManager;
         this.dataManager = dataManager;
-        this.spawnerManager = spawnerManager;
         startPlaytimeTracker();
     }
 
@@ -90,18 +87,6 @@ public final class StatsModule implements Listener {
                 "&7Completed: &e" + dataManager.getCompletedQuests(targetUuid).size()
         )));
 
-        int claimsUsed = 0;
-        int claimsLimit = 0;
-        if (plugin.getLandsManager() != null) {
-            claimsUsed = plugin.getLandsManager().getUsedClaims(targetUuid);
-            claimsLimit = plugin.getLandsManager().getClaimLimit(targetUuid);
-        }
-        String left = claimsLimit <= 0 ? "Unlimited" : String.valueOf(Math.max(0, claimsLimit - claimsUsed));
-        inv.setItem(16, infoCard(Material.GRASS_BLOCK, "&6&lLand Claims", List.of(
-                "&7Claims used: &e" + claimsUsed,
-                "&7Claims left: &a" + left,
-                "&7Claim limit: &b" + (claimsLimit <= 0 ? "Unlimited" : String.valueOf(claimsLimit))
-        )));
 
         viewer.openInventory(inv);
     }
@@ -245,31 +230,6 @@ public final class StatsModule implements Listener {
             for (String line : lines) {
                 sender.sendMessage(ConfigManager.color(line));
             }
-            return true;
-        };
-    }
-
-    public CommandExecutor medelCommand() {
-        return (sender, cmd, label, args) -> {
-            if (!(sender instanceof Player player)) {
-                sender.sendMessage(configManager.getMessage("player-only", "&cOnly players can use this command."));
-                return true;
-            }
-            UUID uuid = player.getUniqueId();
-            long days = Math.max(1L, plugin.getConfig().getLong("medel.cooldown-days", 30L));
-            long cdMs = days * 86_400_000L;
-            long elapsed = System.currentTimeMillis() - dataManager.getLastMedelClaim(uuid);
-            if (elapsed < cdMs) {
-                long remSec = (cdMs - elapsed) / 1000L;
-                player.sendMessage(configManager.getMessage("stats.medel-cooldown", "%prefix%&cYou can claim /medel once every 30 days! Remaining: &e%time%&c.")
-                        .replace("%time%", (remSec / 3600) + "h " + ((remSec % 3600) / 60) + "m"));
-                return true;
-            }
-            String spType = plugin.getConfig().getString("medel.spawner-type", "SKELETON");
-            int amount = Math.max(1, plugin.getConfig().getInt("medel.spawner-amount", 2));
-            dataManager.setLastMedelClaim(uuid, System.currentTimeMillis());
-            spawnerManager.addSpawner(uuid, spType, amount);
-            player.sendMessage(configManager.getMessage("stats.medel-claimed", "%prefix%&aYou claimed your monthly &e2x Skeleton Spawners&a!"));
             return true;
         };
     }
