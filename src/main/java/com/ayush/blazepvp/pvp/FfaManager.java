@@ -18,6 +18,7 @@ public class FfaManager implements CommandExecutor, Listener {
     private final ArenaManager arenas;
     private final KitManager kits;
     private final Set<UUID> ffaPlayers = new HashSet<>();
+    private final Map<UUID, KitManager.Kit> ffaKits = new HashMap<>();
 
     public FfaManager(BlazePvpPlugin plugin, ArenaManager arenas, KitManager kits) {
         this.plugin = plugin; this.arenas = arenas; this.kits = kits;
@@ -36,20 +37,6 @@ public class FfaManager implements CommandExecutor, Listener {
         return l;
     }
 
-    private Location spread(Location base) {
-        if (base == null) return null;
-        Location l = base.clone();
-        Random r = new Random();
-        l.add((r.nextDouble() - 0.5) * 8, 0, (r.nextDouble() - 0.5) * 8);
-        // ensure on ground
-        World w = l.getWorld();
-        if (w != null) {
-            int y = w.getHighestBlockYAt(l.getBlockX(), l.getBlockZ());
-            l.setY(y + 1);
-        }
-        return l;
-    }
-
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player p)) { sender.sendMessage("Players only."); return true; }
@@ -61,8 +48,9 @@ public class FfaManager implements CommandExecutor, Listener {
         if (a == null) { arenas.ensureDefaultFfaArena(); a = arenas.getArena("defaultffaarena"); }
         if (a == null) { p.sendMessage(ChatColor.RED + "No FFA arena available."); return true; }
         ffaPlayers.add(p.getUniqueId());
+        ffaKits.put(p.getUniqueId(), kit);
         p.setGameMode(GameMode.SURVIVAL);
-        Location sp = spread(getSpawn());
+        Location sp = getSpawn();
         if (sp != null) p.teleport(sp);
         kits.apply(kit, p);
         p.setHealth(p.getMaxHealth()); p.setFoodLevel(20);
@@ -79,10 +67,10 @@ public class FfaManager implements CommandExecutor, Listener {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!loser.isOnline()) return;
             loser.setGameMode(GameMode.SURVIVAL);
-            Location sp = spread(getSpawn());
+            Location sp = getSpawn();
             if (sp != null) loser.teleport(sp);
-            // reapply last kit? default
-            KitManager.Kit kit = kits.get("default");
+            KitManager.Kit kit = ffaKits.get(loser.getUniqueId());
+            if (kit == null) kit = kits.get("default");
             if (kit != null) kits.apply(kit, loser);
             loser.setHealth(loser.getMaxHealth()); loser.setFoodLevel(20);
         }, 60L);
