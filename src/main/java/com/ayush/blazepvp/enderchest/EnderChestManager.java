@@ -46,11 +46,8 @@ public final class EnderChestManager implements Listener {
         loadAll();
     }
 
+    /** The ender chest is always a double chest (54 slots). */
     public int getConfiguredSize() {
-        int raw = plugin.getConfig().getInt("enderchest.slots", 54);
-        if (raw == 9 || raw == 18 || raw == 27 || raw == 36 || raw == 45 || raw == 54) {
-            return raw;
-        }
         return 54;
     }
 

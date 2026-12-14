@@ -1,0 +1,65 @@
+general:
+  auto-save-interval-seconds: 300
+  prevent-afk-kick: true
+  default-world: "world"
+
+# ------------------------------------------------------------------------------
+# MODULE 1: QUESTS (1000+ Quests + Challenge Server-First Dragon Egg Lock)
+# ------------------------------------------------------------------------------
+combat:
+  shard-tools-disabled: true
+  combat-duration-seconds: 10
+  shard-tool-blocked-message: "%prefix%&cShard tools are disabled while you are in combat."
+
+item-stacking:
+  enabled: true
+
+mail:
+  gui-title: "&8&lYOUR MAIL"
+  max-message-length: 1000
+
+enderchest:
+  enabled: true
+  # Always a double chest (54 slots). The slots value is kept for old configs.
+  slots: 54
+  title: "&8&lEXPANDED ENDER CHEST"
+
+# ------------------------------------------------------------------------------
+# Anti-alt: link every UUID to its IP address.
+# A new account is flagged only when the same IP already has an established
+# account (old enough or played enough). The username is never used, so a
+# renamed alt is still caught. A lone new player is not flagged.
+# ------------------------------------------------------------------------------
+anti-alt:
+  enabled: true
+  max-accounts-per-ip: 2
+  min-account-age-days: 3
+  min-main-playtime-minutes: 60
+
+# ------------------------------------------------------------------------------
+# MODULE 4A: AFK ZONES & DAILY SHARDS (/daily)
+# ------------------------------------------------------------------------------
+killstreak:
+  broadcast-every: 5
+  reset-on-death: true
+
+settings:
+  gui-title: "&8&lPLAYER SETTINGS"
+  default-scoreboard: true
+  default-trade-requests: true
+  default-duel-requests: true
+  default-land-chat: false
+
+duels:
+  enabled: true
+  request-expire-seconds: 60
+  spawn-world: "world"
+  spawn-protection-radius: 50
+  min-bet: 0.0
+  max-bet: 500000000.0
+  allow-outside-spawn-only: true
+
+# ------------------------------------------------------------------------------
+# MODULE 9A: CUSTOM SPECIAL WEAPONS & ARMOR (/specialweapons)
+# ------------------------------------------------------------------------------
+

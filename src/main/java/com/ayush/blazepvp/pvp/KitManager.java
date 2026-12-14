@@ -26,6 +26,8 @@ public class KitManager {
 
     private final BlazePvpPlugin plugin;
     private final Map<String, Kit> kits = new HashMap<>();
+    // Kit currently given to each player, so it can be removed when they reach spawn.
+    private final Map<UUID, Kit> applied = new java.util.concurrent.ConcurrentHashMap<>();
     private final File file;
 
     public KitManager(BlazePvpPlugin plugin) {
@@ -99,6 +101,40 @@ public class KitManager {
         inv.setContents(k.contents.clone());
         inv.setArmorContents(k.armor.clone());
         inv.setItemInOffHand(k.offhand);
+        applied.put(p.getUniqueId(), k);
+    }
+
+    /** The kit this player last received, or null. */
+    public Kit currentKit(UUID uuid) {
+        return uuid == null ? null : applied.get(uuid);
+    }
+
+    /** Removes the last kit this player received and forgets it. */
+    public void removeCurrentKit(org.bukkit.entity.Player p) {
+        if (p == null) {
+            return;
+        }
+        Kit k = applied.remove(p.getUniqueId());
+        if (k != null) {
+            remove(k, p);
+        }
+    }
+
+    /** Removes only the items of one kit from the player. */
+    public void remove(Kit k, org.bukkit.entity.Player p) {
+        if (k == null || p == null) {
+            return;
+        }
+        PlayerInventory inv = p.getInventory();
+        for (ItemStack it : k.contents) if (it != null) inv.removeItem(it.clone());
+        ItemStack[] armor = inv.getArmorContents();
+        for (int i = 0; i < 4 && i < k.armor.length; i++) {
+            if (k.armor[i] != null && armor[i] != null && armor[i].isSimilar(k.armor[i])) armor[i] = null;
+        }
+        inv.setArmorContents(armor);
+        if (k.offhand != null && inv.getItemInOffHand() != null && inv.getItemInOffHand().isSimilar(k.offhand)) inv.setItemInOffHand(null);
+        if (k.offhand != null) inv.removeItem(k.offhand.clone());
+        if (k == applied.get(p.getUniqueId())) applied.remove(p.getUniqueId());
     }
 
     public void load() {

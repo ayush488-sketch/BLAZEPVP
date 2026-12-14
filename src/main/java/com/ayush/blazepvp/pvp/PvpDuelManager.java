@@ -12,6 +12,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
@@ -28,6 +29,9 @@ public class PvpDuelManager implements CommandExecutor, Listener {
     private final BlazePvpPlugin plugin;
     private final ArenaManager arenas;
     private final KitManager kits;
+    private final PvpStatsManager stats;
+    // Players who left a fight must start at spawn the next time they join.
+    private final Set<UUID> pendingSpawn = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private static class Invite {
         UUID challenger, target; String gamemode; int rounds; long expires;
@@ -40,8 +44,26 @@ public class PvpDuelManager implements CommandExecutor, Listener {
     }
     private final Map<UUID, Match> matches = new ConcurrentHashMap<>();
 
-    public PvpDuelManager(BlazePvpPlugin plugin, ArenaManager arenas, KitManager kits) {
-        this.plugin = plugin; this.arenas = arenas; this.kits = kits;
+    public PvpDuelManager(BlazePvpPlugin plugin, ArenaManager arenas, KitManager kits, PvpStatsManager stats) {
+        this.plugin = plugin; this.arenas = arenas; this.kits = kits; this.stats = stats;
+    }
+
+    /** True while this player is inside an active duel. */
+    public boolean inMatch(UUID uuid) {
+        Match m = uuid == null ? null : matches.get(uuid);
+        return m != null && m.active;
+    }
+
+    /** Both players of the duel this player is in, or just the player. */
+    public Set<UUID> matchPlayers(UUID uuid) {
+        Match m = uuid == null ? null : matches.get(uuid);
+        Set<UUID> set = new HashSet<>();
+        if (m == null || !m.active) {
+            if (uuid != null) set.add(uuid);
+            return set;
+        }
+        set.add(m.p1); set.add(m.p2);
+        return set;
     }
 
     @Override
@@ -49,6 +71,16 @@ public class PvpDuelManager implements CommandExecutor, Listener {
         if (!(sender instanceof Player p)) { sender.sendMessage("Players only."); return true; }
         String cmd = command.getName().toLowerCase();
         if (cmd.equals("1v1")) cmd = "duel";
+        if (cmd.equals("spawn")) {
+            // Leaving a fight sends the player to spawn without the kit.
+            Match match = matches.get(p.getUniqueId());
+            if (match != null && match.active) forfeit(match, p);
+            kits.removeCurrentKit(p);
+            Location spawn = spawnLocation(p);
+            if (spawn != null) p.teleport(spawn);
+            p.sendMessage(ChatColor.GREEN + "Teleported to spawn.");
+            return true;
+        }
         if (args.length == 0) { p.sendMessage(ChatColor.YELLOW + "Usage: /duel <player> <gamemode> <rounds>"); return true; }
         if (args[0].equalsIgnoreCase("accept")) { accept(p); return true; }
         if (args[0].equalsIgnoreCase("decline") || args[0].equalsIgnoreCase("deny")) { decline(p); return true; }
@@ -119,7 +151,21 @@ public class PvpDuelManager implements CommandExecutor, Listener {
         }.runTaskTimer(plugin, 0L, 20L);
     }
 
+    /** Removes hostile mobs from the arena so a mob cannot end the duel. */
+    private void clearHostileMobs(Arena arena) {
+        if (arena == null || arena.world == null) return;
+        World w = Bukkit.getWorld(arena.world);
+        if (w == null) return;
+        for (org.bukkit.entity.Entity entity : w.getEntities()) {
+            if ((entity instanceof org.bukkit.entity.Monster || entity instanceof org.bukkit.entity.Slime)
+                    && arena.contains(entity.getLocation())) {
+                entity.remove();
+            }
+        }
+    }
+
     private void teleportMatch(Match m) {
+        clearHostileMobs(m.arena);
         Player p1 = Bukkit.getPlayer(m.p1), p2 = Bukkit.getPlayer(m.p2);
         if (p1 != null && m.arena.spawn1 != null) { p1.setGameMode(GameMode.SURVIVAL); p1.teleport(m.arena.spawn1); kits.apply(m.kit, p1); p1.setHealth(p1.getMaxHealth()); p1.setFoodLevel(20); }
         if (p2 != null && m.arena.spawn2 != null) { p2.setGameMode(GameMode.SURVIVAL); p2.teleport(m.arena.spawn2); kits.apply(m.kit, p2); p2.setHealth(p2.getMaxHealth()); p2.setFoodLevel(20); }
@@ -167,6 +213,9 @@ public class PvpDuelManager implements CommandExecutor, Listener {
                 // give barrier leave item
                 loser.getInventory().setItem(8, new ItemStack(Material.BARRIER));
             }
+            // No duel kit may leave the arena.
+            kits.remove(m.kit, loser);
+            if (winner != null) kits.remove(m.kit, winner);
             // summary
             Bukkit.broadcastMessage(ChatColor.GOLD + "Duel ended: " + (m.wins1 > m.wins2 ? Bukkit.getOfflinePlayer(m.p1).getName() : Bukkit.getOfflinePlayer(m.p2).getName()) + " won (" + m.wins1 + "-" + m.wins2 + ").");
         } else {
@@ -228,15 +277,50 @@ public class PvpDuelManager implements CommandExecutor, Listener {
         forfeit(m, p);
     }
 
+    @EventHandler
+    public void onJoin(PlayerJoinEvent e) {
+        if (!pendingSpawn.remove(e.getPlayer().getUniqueId())) return;
+        Player p = e.getPlayer();
+        kits.removeCurrentKit(p);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!p.isOnline()) return;
+            Location spawn = spawnLocation(p);
+            if (spawn != null) p.teleport(spawn);
+        }, 5L);
+    }
+
+    private Location spawnLocation(Player p) {
+        World w = p.getWorld() != null ? p.getWorld()
+                : (Bukkit.getWorlds().isEmpty() ? null : Bukkit.getWorlds().get(0));
+        return w == null ? null : w.getSpawnLocation();
+    }
+
     private void forfeit(Match m, Player quitter) {
+        if (m == null || !m.active) return;
         m.active = false;
         UUID winnerId = m.p1.equals(quitter.getUniqueId()) ? m.p2 : m.p1;
         if (m.p1.equals(quitter.getUniqueId())) m.wins2 = m.rounds; else m.wins1 = m.rounds;
         matches.remove(m.p1); matches.remove(m.p2);
         arenas.reset(m.arena);
+        // The opponent wins the duel and gets the kill.
+        if (stats != null) stats.awardKill(winnerId, quitter.getUniqueId());
+        if (plugin.getPlayerDataManager() != null) {
+            plugin.getPlayerDataManager().recordKill(winnerId, quitter.getUniqueId());
+            plugin.requestSave();
+        }
         Player winner = Bukkit.getPlayer(winnerId);
-        if (winner != null) winner.sendTitle(ChatColor.GREEN + "VICTORY", "", 10, 40, 10);
-        quitter.sendTitle(ChatColor.RED + "DEFEAT", "", 10, 40, 10);
+        if (winner != null) {
+            kits.remove(m.kit, winner);
+            winner.sendTitle(ChatColor.GREEN + "VICTORY", "", 10, 40, 10);
+            winner.sendMessage(ChatColor.GOLD + "You win: " + quitter.getName() + " left the duel.");
+        }
+        pendingSpawn.add(quitter.getUniqueId());
+        kits.remove(m.kit, quitter);
+        if (quitter.isOnline()) {
+            quitter.sendTitle(ChatColor.RED + "DEFEAT", "", 10, 40, 10);
+            Location spawn = spawnLocation(quitter);
+            if (spawn != null) quitter.teleport(spawn);
+        }
         Bukkit.broadcastMessage(ChatColor.GOLD + "Duel ended: " + (winner != null ? winner.getName() : "opponent") + " won (forfeit).");
         for (Player pl : Bukkit.getOnlinePlayers()) for (Player other : Bukkit.getOnlinePlayers()) pl.showPlayer(plugin, other);
     }

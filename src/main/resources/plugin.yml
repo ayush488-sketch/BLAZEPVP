@@ -9,7 +9,7 @@ loadbefore: [Essentials, EssentialsX]
 
 commands:
   blazepvp:
-    description: Main BLAZELIFESTEAL admin command
+    description: Main BLAZEPVP admin command
     usage: /blazepvp <reload|version|help>
     aliases: [bcore]
 
@@ -26,6 +26,12 @@ commands:
   ffa:
     description: Join FFA
     usage: /ffa [kit]
+  spawn:
+    description: Teleport to spawn and leave any fight
+    usage: /spawn
+  spectate:
+    description: Spectate a player who is in a fight
+    usage: /spectate <player>|stop
   party:
     description: Party commands
     usage: /party <create|invite|kick|leave|disband|info|accept|hostpublicparty>
@@ -130,6 +136,10 @@ commands:
   mails:
     description: Mails
     usage: /mails
+  sus:
+    description: Suspicious player checker
+    usage: /sus
+    permission: blazepvp.sus
 permissions:
   blazepvp.tags:
     default: true

@@ -31,7 +31,37 @@ public class ArenaManager {
     public void load() {
         if (!file.exists()) return;
         YamlConfiguration c = YamlConfiguration.loadConfiguration(file);
-        // simple: not fully serialized for brevity; keep in memory only for now
+        for (String name : c.getKeys(false)) {
+            String worldName = c.getString(name + ".world");
+            if (worldName == null) continue;
+            org.bukkit.World world = Bukkit.getWorld(worldName);
+            if (world == null) continue;
+            Arena a = new Arena();
+            a.name = name;
+            a.category = c.getString(name + ".category", "duel");
+            a.kit = c.getString(name + ".kit", null);
+            a.world = worldName;
+            a.x1 = c.getDouble(name + ".x1"); a.y1 = c.getDouble(name + ".y1"); a.z1 = c.getDouble(name + ".z1");
+            a.x2 = c.getDouble(name + ".x2"); a.y2 = c.getDouble(name + ".y2"); a.z2 = c.getDouble(name + ".z2");
+            a.spawn1 = readLocation(c, name + ".spawn1", world);
+            a.spawn2 = readLocation(c, name + ".spawn2", world);
+            all.put(name, a);
+            if (a.kit != null) arenasByKit.computeIfAbsent(a.kit, k -> new ArrayList<>()).add(a);
+        }
+    }
+
+    private Location readLocation(YamlConfiguration c, String path, org.bukkit.World world) {
+        if (!c.contains(path)) return null;
+        Location l = new Location(world, c.getDouble(path + ".x"), c.getDouble(path + ".y"), c.getDouble(path + ".z"));
+        l.setYaw((float) c.getDouble(path + ".yaw"));
+        l.setPitch((float) c.getDouble(path + ".pitch"));
+        return l;
+    }
+
+    private void writeLocation(YamlConfiguration c, String path, Location l) {
+        if (l == null || l.getWorld() == null) return;
+        c.set(path + ".x", l.getX()); c.set(path + ".y", l.getY()); c.set(path + ".z", l.getZ());
+        c.set(path + ".yaw", (double) l.getYaw()); c.set(path + ".pitch", (double) l.getPitch());
     }
 
     private void loadFfaSpawn() {
@@ -55,7 +85,17 @@ public class ArenaManager {
     public Location getFfaSpawn() { return ffaSpawn; }
 
     public void save() {
-        // persist basic
+        YamlConfiguration c = new YamlConfiguration();
+        for (Arena a : all.values()) {
+            c.set(a.name + ".category", a.category);
+            c.set(a.name + ".kit", a.kit);
+            c.set(a.name + ".world", a.world);
+            c.set(a.name + ".x1", a.x1); c.set(a.name + ".y1", a.y1); c.set(a.name + ".z1", a.z1);
+            c.set(a.name + ".x2", a.x2); c.set(a.name + ".y2", a.y2); c.set(a.name + ".z2", a.z2);
+            writeLocation(c, a.name + ".spawn1", a.spawn1);
+            writeLocation(c, a.name + ".spawn2", a.spawn2);
+        }
+        try { c.save(file); } catch (Exception e) { plugin.getLogger().warning(e.getMessage()); }
     }
 
     public void setWandPos1(Player p, Location loc) { wandPos1.put(p.getUniqueId(), loc); }
@@ -72,17 +112,20 @@ public class ArenaManager {
         a.x1 = p1.getX(); a.y1 = p1.getY(); a.z1 = p1.getZ();
         a.x2 = p2.getX(); a.y2 = p2.getY(); a.z2 = p2.getZ();
         all.put(name, a);
+        save();
         return a;
     }
 
     public void setSpawn(Arena a, int which, Location loc) {
         if (which == 1) a.spawn1 = loc.clone();
         else a.spawn2 = loc.clone();
+        save();
     }
 
     public void link(Arena a, String kit) {
         a.kit = kit;
         arenasByKit.computeIfAbsent(kit, k -> new ArrayList<>()).add(a);
+        save();
     }
 
     public Arena getFreeArena(String kit) {
@@ -103,6 +146,7 @@ public class ArenaManager {
             List<Arena> l = arenasByKit.get(a.kit);
             if (l != null) l.remove(a);
         }
+        save();
     }
 
     public void reset(Arena a) { a.inUse = false; }
@@ -127,6 +171,7 @@ public class ArenaManager {
         a.kit = "default";
         all.put(a.name, a);
         arenasByKit.computeIfAbsent("default", k -> new ArrayList<>()).add(a);
+        save();
     }
 
     public void ensureDefaultPartyArena() {
@@ -146,6 +191,7 @@ public class ArenaManager {
         a.kit = "default";
         all.put(a.name, a);
         arenasByKit.computeIfAbsent("default", k -> new ArrayList<>()).add(a);
+        save();
     }
 
     public void ensureDefaultFfaArena() {
@@ -163,5 +209,6 @@ public class ArenaManager {
         a.kit = "default";
         all.put(a.name, a);
         arenasByKit.computeIfAbsent("default", k -> new ArrayList<>()).add(a);
+        save();
     }
 }

@@ -132,7 +132,7 @@ public final class ConfigManager {
         if (raw == null) {
             raw = fallback != null ? fallback : "";
         }
-        String prefix = msgCfg != null ? msgCfg.getString("prefix", "&6&lBLAZELIFESTEAL &8» &r") : "&6&lBLAZELIFESTEAL &8» &r";
+        String prefix = msgCfg != null ? msgCfg.getString("prefix", "&6&lBLAZEPVP &8» &r") : "&6&lBLAZEPVP &8» &r";
         raw = raw.replace("%prefix%", prefix != null ? prefix : "");
         return color(raw);
     }
@@ -143,6 +143,9 @@ public final class ConfigManager {
         if (text == null || text.isEmpty()) {
             return "";
         }
+        // The plugin was renamed. Old text in an existing config still shows the
+        // old server name, so replace it here for every message.
+        text = text.replace("BLAZELIFESTEAL", "BLAZEPVP").replace("BLAZESMP", "BLAZEPVP");
         Matcher matcher = HEX_PATTERN.matcher(text);
         StringBuilder builder = new StringBuilder();
         while (matcher.find()) {

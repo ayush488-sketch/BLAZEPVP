@@ -1,14 +1,14 @@
 # ==============================================================================
-# BLAZELIFESTEAL Editable Messages (Use & for color codes, %prefix% for prefix)
+# BLAZEPVP Editable Messages (Use & for color codes, %prefix% for prefix)
 # ==============================================================================
 
-prefix: "&6&lBLAZELIFESTEAL &8» &r"
+prefix: "&6&lBLAZEPVP &8» &r"
 no-permission: "%prefix%&cYou do not have permission to use this command."
 operator-only: "%prefix%&c&lYOU MUST BE A SERVER OPERATOR TO USE THAT COMMAND!"
 player-only: "%prefix%&cOnly players can execute this command."
 player-not-found: "%prefix%&cPlayer '&f%player%&c' was not found or is offline."
 invalid-number: "%prefix%&cPlease enter a valid positive number."
-reload-success: "%prefix%&aAll BLAZELIFESTEAL configurations and data reloaded successfully!"
+reload-success: "%prefix%&aAll BLAZEPVP configurations and data reloaded successfully!"
 
 combat:
   shard-tool-blocked-message: "%prefix%&cShard tools are disabled while you are in combat."
@@ -35,6 +35,17 @@ stats:
   medel-claimed: "%prefix%&aYou claimed your monthly &e2x Skeleton Spawners&a!"
   medel-cooldown: "%prefix%&cYou can claim /medel once every 30 days! Remaining: &e%time%&c."
   announcement-prefix: "&4&lANNOUNCEMENT"
+  announcement-chat: "&4&lANNOUNCEMENT &8» &f%message%"
+  announcement-sent: "%prefix%&aAnnouncement sent to &e%count% &aplayers."
+
+# Spectate
+spectate:
+  not-in-fight: "&c%player% is not in a fight right now!"
+  watching: "&aYou are now spectating &e%player%&a. Use &e/spectate stop&a to leave."
+  notified: "&e%player% &7is spectating your match"
+  ended: "&7The fight ended. You are no longer spectating."
+  stopped: "&aYou stopped spectating."
+  self: "&cYou cannot spectate yourself."
 
 # Duels
 duels:
@@ -97,6 +108,6 @@ pet:
 antialt:
   sus-alert: "&c&l[SUS] &e%player% &7was flagged: &f%reason% &7(score: %score%)"
 
-# Login streak
-login-streak: "&8[&6&lBLAZESMP&8] &aWelcome back, &e%player%&a! It is your &6%logins%&a login."
+# Login streak: removed (no automatic welcome message)
+login-streak: ""
 

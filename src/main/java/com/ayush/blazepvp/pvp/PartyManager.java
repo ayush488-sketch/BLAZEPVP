@@ -13,6 +13,7 @@ import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -199,18 +200,64 @@ public class PartyManager implements CommandExecutor, Listener {
         }, 1L);
         // check win
         if (target.alive1.isEmpty() || target.alive2.isEmpty()) {
-            UUID winner = target.alive1.isEmpty() ? target.party2 : target.party1;
-            Player w = Bukkit.getPlayer(winner);
-            String wname = (w != null) ? w.getName() : "Party";
-            Party pp1 = parties.get(target.party1);
-            Party pp2 = parties.get(target.party2);
-            if (pp1 != null) for (UUID u : pp1.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) pl.sendMessage(ChatColor.GOLD + wname + " party won the match!"); }
-            if (pp2 != null) for (UUID u : pp2.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) pl.sendMessage(ChatColor.GOLD + wname + " party won the match!"); }
-            target.arena.inUse = false;
-            matches.remove(target);
-            // restore visibility
-            for (Player pl : Bukkit.getOnlinePlayers()) for (Player other : Bukkit.getOnlinePlayers()) pl.showPlayer(plugin, other);
+            finishMatch(target, target.alive1.isEmpty() ? target.party2 : target.party1);
         }
+    }
+
+    /** A player who leaves a party match loses it for their party. */
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        Player p = event.getPlayer();
+        PartyMatch target = null;
+        for (PartyMatch m : matches) {
+            if (m.alive1.contains(p.getUniqueId()) || m.alive2.contains(p.getUniqueId())) {
+                target = m;
+                break;
+            }
+        }
+        if (target == null) return;
+        target.alive1.remove(p.getUniqueId());
+        target.alive2.remove(p.getUniqueId());
+        if (target.alive1.isEmpty() || target.alive2.isEmpty()) {
+            finishMatch(target, target.alive1.isEmpty() ? target.party2 : target.party1);
+        }
+    }
+
+    private void finishMatch(PartyMatch target, UUID winner) {
+        Player w = Bukkit.getPlayer(winner);
+        String wname = (w != null) ? w.getName() : "Party";
+        Party pp1 = parties.get(target.party1);
+        Party pp2 = parties.get(target.party2);
+        if (pp1 != null) for (UUID u : pp1.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) pl.sendMessage(ChatColor.GOLD + wname + " party won the match!"); }
+        if (pp2 != null) for (UUID u : pp2.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) pl.sendMessage(ChatColor.GOLD + wname + " party won the match!"); }
+        target.arena.inUse = false;
+        matches.remove(target);
+        // restore visibility
+        for (Player pl : Bukkit.getOnlinePlayers()) for (Player other : Bukkit.getOnlinePlayers()) pl.showPlayer(plugin, other);
+    }
+
+    /** True while this player is in a party vs party match. */
+    public boolean inMatch(UUID uuid) {
+        if (uuid == null) return false;
+        for (PartyMatch m : matches) {
+            if (m.alive1.contains(uuid) || m.alive2.contains(uuid)) return true;
+        }
+        return false;
+    }
+
+    /** Every player of the party match this player is in, or just the player. */
+    public Set<UUID> matchPlayers(UUID uuid) {
+        Set<UUID> set = new HashSet<>();
+        if (uuid == null) return set;
+        set.add(uuid);
+        for (PartyMatch m : matches) {
+            if (m.alive1.contains(uuid) || m.alive2.contains(uuid)) {
+                set.addAll(m.alive1);
+                set.addAll(m.alive2);
+                break;
+            }
+        }
+        return set;
     }
 
     public void isolateMatches() {

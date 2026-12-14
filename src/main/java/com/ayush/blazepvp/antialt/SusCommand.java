@@ -112,8 +112,9 @@ public class SusCommand implements CommandExecutor, Listener {
 
         inventory.setItem(49, item(Material.BOOK, "&e&lINFO", List.of(
                 ConfigManager.color("&7Total suspicious players: &f" + suspects.size()),
-                ConfigManager.color("&7Anti-alt tracks same IP accounts,"),
-                ConfigManager.color("&7new accounts and repeated kills."),
+                ConfigManager.color("&7Anti-alt links each UUID to its IP."),
+                ConfigManager.color("&7A new account is flagged only when the"),
+                ConfigManager.color("&7same IP has an old, used account."),
                 ConfigManager.color("&7Click a head to act."))));
 
         player.openInventory(inventory);
@@ -237,7 +238,7 @@ public class SusCommand implements CommandExecutor, Listener {
                 if (target.getName() != null) {
                     Bukkit.getBanList(BanList.Type.NAME).addBan(target.getName(),
                             "Suspicious activity (anti-alt)", new Date(System.currentTimeMillis() + 7L * 86_400_000L),
-                            "BLAZELIFESTEAL");
+                            "BLAZEPVP");
                     Player online = target.getPlayer();
                     if (online != null) {
                         online.kick(net.kyori.adventure.text.Component.text("Banned: suspicious activity"));

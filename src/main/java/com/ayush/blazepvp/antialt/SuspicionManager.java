@@ -8,7 +8,9 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
 
 import java.io.File;
 import java.io.IOException;
@@ -55,7 +57,17 @@ public class SuspicionManager implements Listener {
     }
 
     private boolean enabled() {
+        if (plugin.getConfig().isSet("anti-alt.enabled")) {
+            return plugin.getConfig().getBoolean("anti-alt.enabled", true);
+        }
         return plugin.getConfig().getBoolean("lifesteal.anti-alt.enabled", true);
+    }
+
+    private int intOption(String key, int fallback) {
+        if (plugin.getConfig().isSet("anti-alt." + key)) {
+            return plugin.getConfig().getInt("anti-alt." + key, fallback);
+        }
+        return plugin.getConfig().getInt("lifesteal.anti-alt." + key, fallback);
     }
 
     public void flag(Player player, String reason) {
@@ -77,6 +89,12 @@ public class SuspicionManager implements Listener {
         if (name != null) {
             suspect.name = name;
         }
+        // One flag per reason, so a player cannot build a score by re-joining.
+        if (suspect.reasons.contains(reason)) {
+            suspect.lastSeen = System.currentTimeMillis();
+            saveSoon();
+            return;
+        }
         suspect.score += 10;
         suspect.lastSeen = System.currentTimeMillis();
         String line = reason;
@@ -97,7 +115,17 @@ public class SuspicionManager implements Listener {
         }
     }
 
-    /** Called on join. Flags new accounts that share an IP with other accounts. */
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        watchJoin(event.getPlayer());
+    }
+
+    /**
+     * Called on join. The account is linked to its IP address and to its UUID.
+     * A new account is only flagged when the same IP already has an established
+     * account (old enough or played enough). The username does not matter: the
+     * link is the IP plus the UUID, the same way an IP ban catches every alt.
+     */
     public void watchJoin(Player player) {
         if (!enabled()) {
             return;
@@ -107,31 +135,56 @@ public class SuspicionManager implements Listener {
         if (ip == null) {
             return;
         }
-        Set<UUID> accounts = ipAccounts.computeIfAbsent(ip, key -> ConcurrentHashMap.newKeySet());
-        int limit = Math.max(1, plugin.getConfig().getInt("lifesteal.anti-alt.max-accounts-per-ip", 2));
-        boolean known = accounts.contains(player.getUniqueId());
-        accounts.add(player.getUniqueId());
-        if (accounts.size() > limit && !known) {
-            flag(player, "new account on an IP with " + accounts.size() + " accounts");
-        }
-        long playedMinutes = player.getStatistic(org.bukkit.Statistic.PLAY_ONE_MINUTE) / 1200L;
-        long firstPlayedDays = (System.currentTimeMillis() - player.getFirstPlayed()) / 86_400_000L;
-        int minDays = plugin.getConfig().getInt("lifesteal.anti-alt.min-account-age-days", 3);
-        if (firstPlayedDays < minDays || playedMinutes < 30) {
-            suspendIfNew(player, firstPlayedDays, playedMinutes);
-        }
+        UUID id = player.getUniqueId();
+        Set<UUID> accounts = ipAccounts.computeIfAbsent(ipKey(ip), key -> ConcurrentHashMap.newKeySet());
+        boolean known = accounts.contains(id);
+        accounts.add(id);
         saveSoon();
+        if (known) {
+            // A normal player joining again. Never a suspect.
+            return;
+        }
+        int limit = Math.max(1, intOption("max-accounts-per-ip", 2));
+        if (accounts.size() <= limit) {
+            return;
+        }
+        UUID main = establishedAccount(accounts, id);
+        if (main == null) {
+            // Only new accounts on this IP (for example two friends or siblings).
+            // They are not flagged.
+            return;
+        }
+        String mainName = Bukkit.getOfflinePlayer(main).getName();
+        flag(player, "new account " + player.getName() + " on the IP of "
+                + (mainName == null ? main.toString() : mainName)
+                + " (" + accounts.size() + " accounts on this IP)");
     }
 
-    private void suspendIfNew(Player player, long days, long playedMinutes) {
-        int minDays = plugin.getConfig().getInt("lifesteal.anti-alt.min-account-age-days", 3);
-        if (days < minDays) {
-            // Only a soft note, the heart limits still block the real gain.
-            if (plugin.getConfig().getBoolean("lifesteal.anti-alt.log-new-accounts", true)) {
-                plugin.getLogger().info("[SUS] New account " + player.getName()
-                        + " joined (age " + days + "d, playtime " + playedMinutes + "m)");
+    /** Finds one old account on the IP, which makes the new account likely an alt. */
+    private UUID establishedAccount(Set<UUID> accounts, UUID joiner) {
+        int minDays = intOption("min-account-age-days", 3);
+        int minMinutes = intOption("min-main-playtime-minutes", 60);
+        long now = System.currentTimeMillis();
+        for (UUID uuid : accounts) {
+            if (uuid.equals(joiner)) {
+                continue;
+            }
+            OfflinePlayer other = Bukkit.getOfflinePlayer(uuid);
+            long firstPlayed = other.getFirstPlayed();
+            if (firstPlayed <= 0L) {
+                continue;
+            }
+            long ageDays = (now - firstPlayed) / 86_400_000L;
+            long minutes = 0L;
+            try {
+                minutes = other.getStatistic(org.bukkit.Statistic.PLAY_ONE_MINUTE) / 1200L;
+            } catch (Throwable ignored) {
+            }
+            if (ageDays >= minDays || minutes >= minMinutes) {
+                return uuid;
             }
         }
+        return null;
     }
 
     public List<Suspect> topSuspects() {
@@ -192,6 +245,11 @@ public class SuspicionManager implements Listener {
         }
     }
 
+    /** A safe YAML key for an IP address (dots would split the path). */
+    private static String ipKey(String ip) {
+        return ip == null ? "" : ip.replace('.', '_').replace(':', '_');
+    }
+
     private boolean saveQueued;
 
     private void saveSoon() {
@@ -219,6 +277,7 @@ public class SuspicionManager implements Listener {
             for (UUID uuid : entry.getValue()) {
                 ids.add(uuid.toString());
             }
+            // Dots in a YAML path would split the IP into nested keys.
             data.set("ips." + entry.getKey(), ids);
         }
         try {

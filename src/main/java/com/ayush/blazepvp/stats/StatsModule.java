@@ -246,12 +246,17 @@ public final class StatsModule implements Listener {
             }
             String message = ConfigManager.color(String.join(" ", args));
             String prefix = configManager.getMessage("stats.announcement-prefix", "&4&lANNOUNCEMENT");
+            String chat = configManager.getMessage("stats.announcement-chat", "&4&lANNOUNCEMENT &8» &f%message%")
+                    .replace("%message%", message);
             for (Player online : Bukkit.getOnlinePlayers()) {
                 if (online != null && online.isOnline()) {
+                    online.sendMessage(chat);
                     online.sendTitle(prefix, message, 10, 70, 20);
                     online.playSound(online.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1.0f, 1.0f);
                 }
             }
+            sender.sendMessage(configManager.getMessage("stats.announcement-sent", "%prefix%&aAnnouncement sent to %count% players.")
+                    .replace("%count%", String.valueOf(Bukkit.getOnlinePlayers().size())));
             return true;
         };
     }

@@ -9,6 +9,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -25,6 +26,8 @@ public class FfaManager implements CommandExecutor, Listener {
     private final Set<UUID> ffaPlayers = new HashSet<>();
     private final Map<UUID, KitManager.Kit> ffaKits = new HashMap<>();
     private final Map<UUID, KitManager.Kit> leavingKits = new HashMap<>();
+    // Teleports started by this manager (join, respawn) must not count as leaving.
+    private final Set<UUID> internalTeleports = new HashSet<>();
 
     public FfaManager(BlazePvpPlugin plugin, ArenaManager arenas, KitManager kits) {
         this.plugin = plugin; this.arenas = arenas; this.kits = kits;
@@ -57,7 +60,10 @@ public class FfaManager implements CommandExecutor, Listener {
         ffaKits.put(p.getUniqueId(), kit);
         p.setGameMode(GameMode.SURVIVAL);
         Location sp = getSpawn();
-        if (sp != null) p.teleport(sp);
+        if (sp != null) {
+            internalTeleports.add(p.getUniqueId());
+            p.teleport(sp);
+        }
         kits.apply(kit, p);
         p.setHealth(p.getMaxHealth()); p.setFoodLevel(20);
         kits.playPopAnimation(p, kit);
@@ -74,7 +80,10 @@ public class FfaManager implements CommandExecutor, Listener {
             if (!loser.isOnline()) return;
             loser.setGameMode(GameMode.SURVIVAL);
             Location sp = getSpawn();
-            if (sp != null) loser.teleport(sp);
+            if (sp != null) {
+                internalTeleports.add(loser.getUniqueId());
+                loser.teleport(sp);
+            }
             KitManager.Kit kit = ffaKits.get(loser.getUniqueId());
             if (kit == null) kit = kits.get("default");
             if (kit != null) kits.apply(kit, loser);
@@ -84,44 +93,87 @@ public class FfaManager implements CommandExecutor, Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
-        ffaPlayers.remove(e.getPlayer().getUniqueId());
-        ffaKits.remove(e.getPlayer().getUniqueId());
+        Player p = e.getPlayer();
+        UUID id = p.getUniqueId();
+        ffaPlayers.remove(id);
+        // Remove kit items before the server saves the player data, so a player
+        // cannot keep them by quitting inside FFA or during the leaving window.
+        KitManager.Kit kit = ffaKits.remove(id);
+        if (kit == null) kit = leavingKits.get(id);
+        leavingKits.remove(id);
+        internalTeleports.remove(id);
+        if (kit != null) removeKitItems(p, kit);
+    }
+
+    private void removeKitItems(Player p, KitManager.Kit k) {
+        kits.remove(k, p);
+    }
+
+    /** True while this player is in FFA. */
+    public boolean inFfa(UUID uuid) {
+        return uuid != null && ffaPlayers.contains(uuid);
     }
 
     @EventHandler
     public void onTeleport(PlayerTeleportEvent e) {
         Player p = e.getPlayer();
         if (!ffaPlayers.contains(p.getUniqueId())) return;
+        // Skip the teleport that put this player into FFA, and the respawn one.
+        if (internalTeleports.remove(p.getUniqueId())) return;
         Location to = e.getTo();
         if (to == null) return;
         World w = to.getWorld();
         if (w == null) return;
-        Location ffa = getSpawn();
-        if (ffa != null && ffa.getWorld() == w && to.distance(ffa) <= 5) return;
+        // Leaving FFA: teleported to another world, or to the spawn of this world.
+        // This also works when the FFA spawn is the world spawn, because our own
+        // teleports are skipped above.
         Location spawn = w.getSpawnLocation();
-        double dist = to.distance(spawn);
-        if (dist > 5) return;
-        // leaving FFA via spawn
-        KitManager.Kit kit = ffaKits.get(p.getUniqueId());
+        boolean left = to.distance(spawn) <= 5;
+        if (left) {
+            KitManager.Kit kit = ffaKits.get(p.getUniqueId());
+            ffaPlayers.remove(p.getUniqueId());
+            ffaKits.remove(p.getUniqueId());
+            if (kit != null) leavingKits.put(p.getUniqueId(), kit);
+            final KitManager.Kit leavingKit = kit;
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (!p.isOnline()) return;
+                // The player re-joined FFA in the meantime, keep the new kit.
+                if (ffaPlayers.contains(p.getUniqueId())) return;
+                KitManager.Kit k = leavingKits.get(p.getUniqueId());
+                if (k == null) k = leavingKit;
+                removeKitItems(p, k);
+                leavingKits.remove(p.getUniqueId());
+            }, 5L);
+        }
+    }
+
+    @EventHandler
+    public void onWorldChange(org.bukkit.event.player.PlayerChangedWorldEvent e) {
+        Player p = e.getPlayer();
+        if (!ffaPlayers.contains(p.getUniqueId())) return;
+        KitManager.Kit kit = ffaKits.remove(p.getUniqueId());
         ffaPlayers.remove(p.getUniqueId());
-        ffaKits.remove(p.getUniqueId());
-        if (kit != null) leavingKits.put(p.getUniqueId(), kit);
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (!p.isOnline()) return;
-            KitManager.Kit k = leavingKits.remove(p.getUniqueId());
-            if (k == null) k = kit;
-            if (k != null) {
-                PlayerInventory inv = p.getInventory();
-                for (ItemStack it : k.contents) if (it != null) inv.removeItem(it.clone());
-                ItemStack[] armor = inv.getArmorContents();
-                for (int i = 0; i < 4 && i < k.armor.length; i++) {
-                    if (k.armor[i] != null && armor[i] != null && armor[i].isSimilar(k.armor[i])) armor[i] = null;
-                }
-                inv.setArmorContents(armor);
-                if (k.offhand != null && inv.getItemInOffHand() != null && inv.getItemInOffHand().isSimilar(k.offhand)) inv.setItemInOffHand(null);
-                if (k.offhand != null) inv.removeItem(k.offhand.clone());
-            }
-        }, 5L);
+        if (kit != null) removeKitItems(p, kit);
+    }
+
+    @EventHandler
+    public void onDrop(PlayerDropItemEvent e) {
+        Player p = e.getPlayer();
+        // The spawn inventory lock also blocks dropping items at spawn.
+        if (isAtSpawn(p)) { e.setCancelled(true); return; }
+        // While kit items are being removed, block them anywhere, so a player
+        // cannot leave spawn first and then drop the kit items.
+        KitManager.Kit kit = leavingKits.get(p.getUniqueId());
+        if (kit != null && isKitItem(kit, e.getItemDrop().getItemStack())) e.setCancelled(true);
+    }
+
+    private boolean isAtSpawn(Player p) {
+        Location loc = p.getLocation();
+        if (loc.getWorld() == null) return false;
+        if (loc.distance(loc.getWorld().getSpawnLocation()) <= 8) return true;
+        // The FFA spawn set with /setffaspawn is a spawn area too.
+        Location ffa = getSpawn();
+        return ffa != null && ffa.getWorld() == loc.getWorld() && loc.distance(ffa) <= 8;
     }
 
     private boolean isKitItem(KitManager.Kit kit, ItemStack item) {
@@ -134,13 +186,12 @@ public class FfaManager implements CommandExecutor, Listener {
     @EventHandler
     public void onInvClick(InventoryClickEvent e) {
         if (!(e.getWhoClicked() instanceof Player p)) return;
-        Location loc = p.getLocation();
-        if (loc.getWorld() == null) return;
-        boolean atSpawn = loc.distance(loc.getWorld().getSpawnLocation()) <= 8;
+        boolean atSpawn = isAtSpawn(p);
         KitManager.Kit kit = leavingKits.get(p.getUniqueId());
-        // block moving kit items at spawn in any inventory
-        if (atSpawn && kit != null) {
-            if (isKitItem(kit, e.getCurrentItem()) || isKitItem(kit, e.getCursor())) e.setCancelled(true);
+        // Block moving kit items in any inventory until they are removed.
+        if (kit != null && (isKitItem(kit, e.getCurrentItem()) || isKitItem(kit, e.getCursor()))) {
+            e.setCancelled(true);
+            return;
         }
         // existing spawn inventory lock for player's own inventory
         if (e.getInventory() == p.getInventory() && atSpawn) e.setCancelled(true);
@@ -149,11 +200,9 @@ public class FfaManager implements CommandExecutor, Listener {
     @EventHandler
     public void onInvDrag(InventoryDragEvent e) {
         if (!(e.getWhoClicked() instanceof Player p)) return;
-        Location loc = p.getLocation();
-        if (loc.getWorld() == null) return;
-        boolean atSpawn = loc.distance(loc.getWorld().getSpawnLocation()) <= 8;
+        boolean atSpawn = isAtSpawn(p);
         KitManager.Kit kit = leavingKits.get(p.getUniqueId());
-        if (atSpawn && kit != null) {
+        if (kit != null) {
             for (ItemStack it : e.getNewItems().values()) if (isKitItem(kit, it)) { e.setCancelled(true); return; }
         }
         if (e.getInventory() == p.getInventory() && atSpawn) e.setCancelled(true);

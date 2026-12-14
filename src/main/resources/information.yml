@@ -1,11 +1,11 @@
 # ==============================================================================
-# BLAZELIFESTEAL Server Information Commands (/store, /youtube, /media, /medel)
+# BLAZEPVP Server Information Commands (/store, /youtube, /media, /medel)
 # ==============================================================================
 
 store:
   message:
     - "&8&m----------------------------------------"
-    - "&6&lBLAZELIFESTEAL STORE"
+    - "&6&lBLAZEPVP STORE"
     - "&7Support the server & unlock ranks, crates & perks:"
     - "&ehttps://store.blazepvp.example"
     - "&8&m----------------------------------------"
@@ -13,7 +13,7 @@ store:
 youtube:
   message:
     - "&8&m----------------------------------------"
-    - "&c&lBLAZELIFESTEAL YOUTUBE"
+    - "&c&lBLAZEPVP YOUTUBE"
     - "&7Watch official SMP trailers, events & updates:"
     - "&ehttps://youtube.com/@blazepvp"
     - "&8&m----------------------------------------"
@@ -21,10 +21,10 @@ youtube:
 media:
   message:
     - "&8&m----------------------------------------"
-    - "&d&lBLAZELIFESTEAL MEDIA PROGRAM"
+    - "&d&lBLAZEPVP MEDIA PROGRAM"
     - "&7Requirements for Media Rank:"
     - "&7- &f500+ &7Subscribers or &f1,000+ &7Followers"
-    - "&7- &fAt least &f2 &7videos recorded on BLAZELIFESTEAL"
+    - "&7- &fAt least &f2 &7videos recorded on BLAZEPVP"
     - "&8&m----------------------------------------"
 
 medel:

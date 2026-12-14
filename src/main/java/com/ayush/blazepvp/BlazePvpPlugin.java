@@ -11,7 +11,6 @@ import com.ayush.blazepvp.chat.ChatProfileManager;
 import com.ayush.blazepvp.chat.PrivateMessageCommand;
 import com.ayush.blazepvp.maintenance.MaintenanceManager;
 import com.ayush.blazepvp.social.NicknameManager;
-import com.ayush.blazepvp.listeners.LoginStreakListener;
 import com.ayush.blazepvp.config.ConfigManager;
 import com.ayush.blazepvp.data.PlayerDataManager;
 import com.ayush.blazepvp.pvp.ArenaManager;
@@ -24,6 +23,7 @@ import com.ayush.blazepvp.pvp.FfaManager;
 import com.ayush.blazepvp.pvp.PartyManager;
 import com.ayush.blazepvp.pvp.PvpStatsManager;
 import com.ayush.blazepvp.pvp.PvpPlaceholders;
+import com.ayush.blazepvp.pvp.SpectateManager;
 import com.ayush.blazepvp.pvp.ArenaCommand;
 import com.ayush.blazepvp.pvp.KitCommand;
 import com.ayush.blazepvp.enderchest.EnderChestManager;
@@ -57,6 +57,8 @@ public final class BlazePvpPlugin extends JavaPlugin {
     private FfaManager ffaManager;
     private PartyManager partyManager;
     private PvpStatsManager pvpStatsManager;
+    private SpectateManager spectateManager;
+    private com.ayush.blazepvp.pets.PetManager petManager;
     private boolean saveQueued = false;
 
     @Override
@@ -132,6 +134,7 @@ public final class BlazePvpPlugin extends JavaPlugin {
 
     private void registerAntiAltModule() {
         this.suspicionManager = new SuspicionManager(this);
+        getServer().getPluginManager().registerEvents(suspicionManager, this);
         SusCommand susCommand = new SusCommand(this, suspicionManager);
         getServer().getPluginManager().registerEvents(susCommand, this);
         registerCommand("sus", susCommand, null);
@@ -145,8 +148,6 @@ public final class BlazePvpPlugin extends JavaPlugin {
     private void registerSocialModule() {
         this.nicknameManager = new NicknameManager(this);
         getServer().getPluginManager().registerEvents(nicknameManager, this);
-        getServer().getPluginManager().registerEvents(
-                new com.ayush.blazepvp.listeners.LoginStreakListener(this, configManager, playerDataManager), this);
     }
 
     private void registerChatModule() {
@@ -167,7 +168,7 @@ public final class BlazePvpPlugin extends JavaPlugin {
         registerCommand("msg", privateMessage, null);
         registerCommand("reply", privateMessage, null);
 
-        PetManager petManager = new PetManager(this, configManager);
+        this.petManager = new PetManager(this, configManager);
         getServer().getPluginManager().registerEvents(petManager, this);
         registerCommand("pet", petManager, null);
     }
@@ -181,15 +182,15 @@ public final class BlazePvpPlugin extends JavaPlugin {
             getLogger().info("Default arenas ensured. Count: " + this.arenaManager.all().size());
         }, 1L);
         this.kitManager = new KitManager(this);
-        this.pvpDuelManager = new PvpDuelManager(this, arenaManager, kitManager);
+        this.pvpStatsManager = new PvpStatsManager(this);
+        getServer().getPluginManager().registerEvents(pvpStatsManager, this);
+        this.pvpDuelManager = new PvpDuelManager(this, arenaManager, kitManager, pvpStatsManager);
         this.ffaManager = new FfaManager(this, arenaManager, kitManager);
         this.partyManager = new PartyManager(this, arenaManager);
         this.kitEditorManager = new KitEditorManager(this, kitManager);
         getServer().getPluginManager().registerEvents(kitEditorManager, this);
         this.kitsGuiManager = new KitsGuiManager(this, kitManager);
         getServer().getPluginManager().registerEvents(kitsGuiManager, this);
-        this.pvpStatsManager = new PvpStatsManager(this);
-        getServer().getPluginManager().registerEvents(pvpStatsManager, this);
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
             try { new PvpPlaceholders(this, pvpStatsManager).register(); } catch (Throwable t) { getLogger().warning(t.getMessage()); }
         }
@@ -197,6 +198,10 @@ public final class BlazePvpPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(pvpDuelManager, this);
         getServer().getPluginManager().registerEvents(ffaManager, this);
         getServer().getPluginManager().registerEvents(partyManager, this);
+        this.spectateManager = new SpectateManager(this);
+        getServer().getPluginManager().registerEvents(spectateManager, this);
+        registerCommand("spectate", spectateManager, null);
+        registerCommand("spawn", pvpDuelManager, null);
 
         // Leave-spectator barrier: right-click the barrier to return to survival.
         getServer().getPluginManager().registerEvents(new org.bukkit.event.Listener() {
@@ -345,6 +350,9 @@ public final class BlazePvpPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (petManager != null) {
+            petManager.removeAllPets();
+        }
         saveAllData();
     }
 
@@ -392,6 +400,18 @@ public final class BlazePvpPlugin extends JavaPlugin {
 
     public PlayerDataManager getPlayerDataManager() {
         return playerDataManager;
+    }
+
+    public PvpDuelManager getPvpDuelManager() {
+        return pvpDuelManager;
+    }
+
+    public PartyManager getPartyManager() {
+        return partyManager;
+    }
+
+    public FfaManager getFfaManager() {
+        return ffaManager;
     }
 
 }

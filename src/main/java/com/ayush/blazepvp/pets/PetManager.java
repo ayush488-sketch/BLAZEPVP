@@ -15,12 +15,18 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Tameable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** /pet <mob> for operators. Only the owner can ride the pet. */
 public final class PetManager implements CommandExecutor, Listener {
@@ -28,6 +34,8 @@ public final class PetManager implements CommandExecutor, Listener {
     private final BlazePvpPlugin plugin;
     private final ConfigManager configManager;
     private final NamespacedKey ownerKey;
+    // Every pet that is alive right now: pet entity -> owner.
+    private final Map<UUID, UUID> livePets = new ConcurrentHashMap<>();
 
     public PetManager(BlazePvpPlugin plugin, ConfigManager configManager) {
         this.plugin = plugin;
@@ -82,9 +90,70 @@ public final class PetManager implements CommandExecutor, Listener {
             horse.getInventory().setSaddle(new ItemStack(Material.SADDLE));
         }
         living.addPassenger(player);
+        livePets.put(living.getUniqueId(), player.getUniqueId());
         player.sendMessage(configManager.getMessage("pet.spawned", "&aSpawned your pet &e%mob%&a. Right-click it to ride.")
                 .replace("%mob%", type.name().toLowerCase(Locale.ROOT)));
         return true;
+    }
+
+    /** A pet never attacks a player, so it cannot kill anyone by accident. */
+    @EventHandler
+    public void onTarget(EntityTargetEvent event) {
+        if (event.getEntity() instanceof LivingEntity living && isPet(living)
+                && event.getTarget() instanceof Player) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onPetDamage(EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof LivingEntity living && isPet(living)
+                && event.getEntity() instanceof Player) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** Pets are not kept after the owner leaves the server. */
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        UUID owner = event.getPlayer().getUniqueId();
+        for (Map.Entry<UUID, UUID> entry : livePets.entrySet()) {
+            if (!entry.getValue().equals(owner)) {
+                continue;
+            }
+            Entity pet = plugin.getServer().getEntity(entry.getKey());
+            if (pet != null) {
+                pet.remove();
+            }
+            livePets.remove(entry.getKey());
+        }
+    }
+
+    /** Removes old pet mobs from a loaded chunk when the owner is offline. */
+    @EventHandler
+    public void onChunkLoad(ChunkLoadEvent event) {
+        for (Entity entity : event.getChunk().getEntities()) {
+            if (!(entity instanceof LivingEntity) || !isPet(entity)) {
+                continue;
+            }
+            UUID owner = getOwner(entity);
+            if (owner == null || plugin.getServer().getPlayer(owner) == null) {
+                entity.remove();
+            } else {
+                livePets.put(entity.getUniqueId(), owner);
+            }
+        }
+    }
+
+    /** Called on plugin disable. */
+    public void removeAllPets() {
+        for (UUID id : livePets.keySet()) {
+            Entity pet = plugin.getServer().getEntity(id);
+            if (pet != null) {
+                pet.remove();
+            }
+        }
+        livePets.clear();
     }
 
     @EventHandler

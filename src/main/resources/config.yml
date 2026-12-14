@@ -20,8 +20,21 @@ mail:
 
 enderchest:
   enabled: true
+  # Always a double chest (54 slots). The slots value is kept for old configs.
   slots: 54
   title: "&8&lEXPANDED ENDER CHEST"
+
+# ------------------------------------------------------------------------------
+# Anti-alt: link every UUID to its IP address.
+# A new account is flagged only when the same IP already has an established
+# account (old enough or played enough). The username is never used, so a
+# renamed alt is still caught. A lone new player is not flagged.
+# ------------------------------------------------------------------------------
+anti-alt:
+  enabled: true
+  max-accounts-per-ip: 2
+  min-account-age-days: 3
+  min-main-playtime-minutes: 60
 
 # ------------------------------------------------------------------------------
 # MODULE 4A: AFK ZONES & DAILY SHARDS (/daily)

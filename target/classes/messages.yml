@@ -1,0 +1,113 @@
+# ==============================================================================
+# BLAZEPVP Editable Messages (Use & for color codes, %prefix% for prefix)
+# ==============================================================================
+
+prefix: "&6&lBLAZEPVP &8» &r"
+no-permission: "%prefix%&cYou do not have permission to use this command."
+operator-only: "%prefix%&c&lYOU MUST BE A SERVER OPERATOR TO USE THAT COMMAND!"
+player-only: "%prefix%&cOnly players can execute this command."
+player-not-found: "%prefix%&cPlayer '&f%player%&c' was not found or is offline."
+invalid-number: "%prefix%&cPlease enter a valid positive number."
+reload-success: "%prefix%&aAll BLAZEPVP configurations and data reloaded successfully!"
+
+combat:
+  shard-tool-blocked-message: "%prefix%&cShard tools are disabled while you are in combat."
+
+mail:
+  usage: "%prefix%&eUsage: /mail send <player> <message> or /mail delete all"
+  inbox-usage: "%prefix%&eUsage: /mails"
+  send-usage: "%prefix%&eUsage: /mail send <player> <message>"
+  invalid-recipient: "%prefix%&cEnter a valid player name."
+  invalid-message: "%prefix%&cMail must be between 1 and %max% characters."
+  sent: "%prefix%&aMail sent to &e%recipient%&a."
+  unread-one: "%prefix%&eYou have one unread mail. Use &6/mails&e to read it."
+  unread-many: "%prefix%&eYou have &6%count%&e unread mails. Use &6/mails&e to read them."
+  empty-inbox: "&7Your inbox is empty."
+  gui-page: "&7Page &e%page%&7/&e%pages%"
+  read-header: "&6&lMAIL &8» &7From &e%sender% &8| &7%date%"
+  deleted-all: "%prefix%&aDeleted all &e%count% &amail(s) you sent."
+  none-to-delete: "%prefix%&eYou have no sent mail to delete."
+  save-failed: "%prefix%&cCould not save your mail changes. Please try again."
+
+# AFK Zone & Daily Shards
+stats:
+  killstreak-broadcast: "&c&lKILLSTREAK &8» &e%player% &fis on a &c&l%streak% &fkillstreak!"
+  medel-claimed: "%prefix%&aYou claimed your monthly &e2x Skeleton Spawners&a!"
+  medel-cooldown: "%prefix%&cYou can claim /medel once every 30 days! Remaining: &e%time%&c."
+  announcement-prefix: "&4&lANNOUNCEMENT"
+  announcement-chat: "&4&lANNOUNCEMENT &8» &f%message%"
+  announcement-sent: "%prefix%&aAnnouncement sent to &e%count% &aplayers."
+
+# Spectate
+spectate:
+  not-in-fight: "&c%player% is not in a fight right now!"
+  watching: "&aYou are now spectating &e%player%&a. Use &e/spectate stop&a to leave."
+  notified: "&e%player% &7is spectating your match"
+  ended: "&7The fight ended. You are no longer spectating."
+  stopped: "&aYou stopped spectating."
+  self: "&cYou cannot spectate yourself."
+
+# Duels
+duels:
+  sent: "%prefix%&aDuel request sent to &e%target% &7(Bet: &6$%bet%&7)&a."
+  received: "%prefix%&e%sender% &achallenged you to a 1v1 duel! Bet: &6$%bet%&a. Type &e/duel accept &aor &c/duel deny&a."
+  accepted: "%prefix%&aDuel started between &e%p1% &aand &e%p2%&a!"
+  denied: "%prefix%&cDuel request from &e%target% &cwas denied."
+  won: "&6&lDUEL &8» &e%winner% &adefeated &c%loser% &aand won &6$%winnings%&a!"
+  inside-spawn: "%prefix%&cYou cannot start or accept duels inside spawn protection!"
+
+# Sellwand
+chat:
+  format: "%name% %tag%&r %message%"
+  tag-locked: "%prefix%&cYou have not unlocked this tag."
+  tag-cleared: "%prefix%&7Tag removed."
+  tag-selected: "%prefix%&aTag selected: "
+  tag-exists: "%prefix%&cThat tag already exists."
+  tag-created: "%prefix%&aCreated tag &f%tag%&a."
+  tag-deleted: "%prefix%&aTag deleted."
+  tag-missing: "%prefix%&cThat tag does not exist."
+  colour-full: "%prefix%&cNo free colour slots."
+  colour-created: "%prefix%&aCreated colour in slot &f%slot%&a."
+  colour-deleted: "%prefix%&aColour deleted."
+  colour-missing: "%prefix%&cThat slot is empty."
+  colour-locked: "%prefix%&cYou have not unlocked this colour."
+  chat-selected: "%prefix%&aChat colour updated."
+  name-selected: "%prefix%&aName colour updated."
+  ignore-empty: "%prefix%&7You are not ignoring anyone."
+  ignore-list: "%prefix%&eIgnored: &f%players%"
+  ignore-self: "%prefix%&cYou cannot ignore yourself."
+  ignored: "%prefix%&aYou now ignore &f%player%&a."
+  unignored: "%prefix%&aYou no longer ignore &f%player%&a."
+  usage:
+    tag: "%prefix%&eUsage: /tag create <tagname> <description> | /tag delete <tagname>"
+    tag-delete: "%prefix%&eUsage: /tag delete <tagname>"
+    chatcolour: "%prefix%&eUsage: /chatcolour create <colour code> | /chatcolour delete <slot>"
+    namecolour: "%prefix%&eUsage: /namecolour create <colour code> | /namecolour delete <slot>"
+    delete-chatcolour: "%prefix%&eUsage: /chatcolour delete <slot>"
+    delete-namecolour: "%prefix%&eUsage: /namecolour delete <slot>"
+  gui:
+    tags-title: "&8&lTAGS &8» &7Choose your tag"
+    chat-title: "&8&lCHAT COLOURS &8» &7Choose your colour"
+    name-title: "&8&lNAME COLOURS &8» &7Choose your colour"
+  msg:
+    usage: "%prefix%&eUsage: /msg <player> <message>"
+    usage-reply: "%prefix%&eUsage: /reply <message>"
+    no-reply: "%prefix%&cNo one to reply to."
+    ignored: "%prefix%&cThat player is ignoring you."
+    you-ignore: "%prefix%&cYou ignore that player. Use /ignore to stop."
+    sent: "&7[&6You &7-> &e%player%&7] &f%message%"
+    received: "&7[&e%player% &7-> &6You&7] &f%message%"
+
+pet:
+  usage: "%prefix%&eUsage: /pet <mob>"
+  unknown: "%prefix%&cUnknown mob: &f%mob%"
+  cannot-spawn: "%prefix%&cYou cannot use that mob as a pet."
+  spawned: "%prefix%&aSpawned your pet &e%mob%&a. Right-click it to ride."
+  not-owner: "%prefix%&cThis pet belongs to someone else."
+
+antialt:
+  sus-alert: "&c&l[SUS] &e%player% &7was flagged: &f%reason% &7(score: %score%)"
+
+# Login streak: removed (no automatic welcome message)
+login-streak: ""
+

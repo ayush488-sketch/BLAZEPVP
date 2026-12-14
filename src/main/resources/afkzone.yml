@@ -1,6 +1,6 @@
 # ==============================================================================
-# BLAZELIFESTEAL AFK Zone Global Configuration
-# Individual zones are saved under plugins/BLAZELIFESTEAL/afkzones/<name>.yml
+# BLAZEPVP AFK Zone Global Configuration
+# Individual zones are saved under plugins/BLAZEPVP/afkzones/<name>.yml
 # ==============================================================================
 
 global:
