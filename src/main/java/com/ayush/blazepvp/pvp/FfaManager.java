@@ -27,7 +27,9 @@ public class FfaManager implements CommandExecutor, Listener {
     private final Map<UUID, KitManager.Kit> ffaKits = new HashMap<>();
     private final Map<UUID, KitManager.Kit> leavingKits = new HashMap<>();
     // Teleports started by this manager (join, respawn) must not count as leaving.
-    private final Set<UUID> internalTeleports = new HashSet<>();
+    // They expire, so a stale entry can never block a real teleport later.
+    private final Map<UUID, Long> internalTeleports = new HashMap<>();
+    private static final long INTERNAL_TELEPORT_MS = 3000L;
 
     public FfaManager(BlazePvpPlugin plugin, ArenaManager arenas, KitManager kits) {
         this.plugin = plugin; this.arenas = arenas; this.kits = kits;
@@ -61,7 +63,7 @@ public class FfaManager implements CommandExecutor, Listener {
         p.setGameMode(GameMode.SURVIVAL);
         Location sp = getSpawn();
         if (sp != null) {
-            internalTeleports.add(p.getUniqueId());
+            markInternal(p.getUniqueId());
             p.teleport(sp);
         }
         kits.apply(kit, p);
@@ -81,7 +83,7 @@ public class FfaManager implements CommandExecutor, Listener {
             loser.setGameMode(GameMode.SURVIVAL);
             Location sp = getSpawn();
             if (sp != null) {
-                internalTeleports.add(loser.getUniqueId());
+                markInternal(loser.getUniqueId());
                 loser.teleport(sp);
             }
             KitManager.Kit kit = ffaKits.get(loser.getUniqueId());
@@ -103,10 +105,28 @@ public class FfaManager implements CommandExecutor, Listener {
         leavingKits.remove(id);
         internalTeleports.remove(id);
         if (kit != null) removeKitItems(p, kit);
+        kits.removeCurrentKit(p);
     }
 
     private void removeKitItems(Player p, KitManager.Kit k) {
         kits.remove(k, p);
+    }
+
+    private void markInternal(UUID id) {
+        internalTeleports.put(id, System.currentTimeMillis() + INTERNAL_TELEPORT_MS);
+    }
+
+    /** Takes this player out of FFA and removes the kit, with no teleport. */
+    public void leave(Player p) {
+        if (p == null) return;
+        UUID id = p.getUniqueId();
+        if (!ffaPlayers.contains(id) && !ffaKits.containsKey(id)) return;
+        ffaPlayers.remove(id);
+        internalTeleports.remove(id);
+        KitManager.Kit kit = ffaKits.remove(id);
+        leavingKits.remove(id);
+        if (kit != null) removeKitItems(p, kit);
+        kits.removeCurrentKit(p);
     }
 
     /** True while this player is in FFA. */
@@ -119,7 +139,8 @@ public class FfaManager implements CommandExecutor, Listener {
         Player p = e.getPlayer();
         if (!ffaPlayers.contains(p.getUniqueId())) return;
         // Skip the teleport that put this player into FFA, and the respawn one.
-        if (internalTeleports.remove(p.getUniqueId())) return;
+        Long internal = internalTeleports.remove(p.getUniqueId());
+        if (internal != null && internal >= System.currentTimeMillis()) return;
         Location to = e.getTo();
         if (to == null) return;
         World w = to.getWorld();
@@ -153,6 +174,7 @@ public class FfaManager implements CommandExecutor, Listener {
         if (!ffaPlayers.contains(p.getUniqueId())) return;
         KitManager.Kit kit = ffaKits.remove(p.getUniqueId());
         ffaPlayers.remove(p.getUniqueId());
+        internalTeleports.remove(p.getUniqueId());
         if (kit != null) removeKitItems(p, kit);
     }
 

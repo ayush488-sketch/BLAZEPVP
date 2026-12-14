@@ -13,7 +13,9 @@ import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -24,18 +26,23 @@ import java.util.concurrent.ConcurrentHashMap;
 public class PartyManager implements CommandExecutor, Listener {
     private final BlazePvpPlugin plugin;
     private final ArenaManager arenas;
+    private final PvpStatsManager stats;
     private final Map<UUID, UUID> pendingChallenge = new ConcurrentHashMap<>(); // challenger owner -> target owner
     public static class PartyMatch {
         public Arena arena; public UUID party1; public UUID party2; public Set<UUID> alive1; public Set<UUID> alive2;
     }
     private final List<PartyMatch> matches = new ArrayList<>();
+    // Players who left a match while offline must start at spawn on rejoin.
+    private final Set<UUID> pendingSpawn = ConcurrentHashMap.newKeySet();
     public static class Party {
         public UUID owner; public Set<UUID> members = new HashSet<>(); public boolean publicParty = false;
     }
     private final Map<UUID, Party> parties = new ConcurrentHashMap<>(); // owner -> party
     private final Map<UUID, UUID> memberOf = new ConcurrentHashMap<>(); // member -> owner
 
-    public PartyManager(BlazePvpPlugin plugin, ArenaManager arenas) { this.plugin = plugin; this.arenas = arenas; }
+    public PartyManager(BlazePvpPlugin plugin, ArenaManager arenas, PvpStatsManager stats) {
+        this.plugin = plugin; this.arenas = arenas; this.stats = stats;
+    }
 
     private Party getParty(Player p) {
         UUID owner = memberOf.getOrDefault(p.getUniqueId(), p.getUniqueId());
@@ -93,12 +100,17 @@ public class PartyManager implements CommandExecutor, Listener {
                 Party party = getParty(p);
                 if (party == null) { p.sendMessage(ChatColor.RED + "Not in a party."); return true; }
                 if (party.owner.equals(p.getUniqueId())) { p.sendMessage(ChatColor.YELLOW + "Use /party disband."); return true; }
+                leaveMatch(p, p.getName() + " left the match");
                 party.members.remove(p.getUniqueId()); memberOf.remove(p.getUniqueId());
                 p.sendMessage(ChatColor.GREEN + "You have successfully left the party.");
             }
             case "disband" -> {
                 Party party = getParty(p);
                 if (party == null || !party.owner.equals(p.getUniqueId())) { p.sendMessage(ChatColor.RED + "Not party owner."); return true; }
+                for (UUID u : new HashSet<>(party.members)) {
+                    Player pl = Bukkit.getPlayer(u);
+                    if (pl != null) leaveMatch(pl, pl.getName() + " left the match");
+                }
                 for (UUID u : party.members) {
                     if (!u.equals(p.getUniqueId())) {
                         Player pl = Bukkit.getPlayer(u);
@@ -151,12 +163,17 @@ public class PartyManager implements CommandExecutor, Listener {
                 Party p1 = parties.get(challenger.getUniqueId());
                 Party p2 = getParty(p);
                 if (p1 == null || p2 == null) { p.sendMessage(ChatColor.RED + "Party missing."); return true; }
-                Arena arena = arenas.getFreeArena("default");
                 // find party category arena
                 Arena partyArena = null;
                 for (Arena a : arenas.all()) { if ("party".equals(a.category) && !a.inUse) { partyArena = a; break; } }
                 if (partyArena == null) { p.sendMessage(ChatColor.RED + "No free party arena."); return true; }
                 partyArena.inUse = true;
+                // No FFA kit may follow a player into the party arena.
+                FfaManager ffa = plugin.getFfaManager();
+                if (ffa != null) {
+                    for (UUID u : p1.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) ffa.leave(pl); }
+                    for (UUID u : p2.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) ffa.leave(pl); }
+                }
                 // teleport
                 for (UUID u : p1.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) { pl.setGameMode(GameMode.SURVIVAL); pl.teleport(partyArena.spawn1); pl.setHealth(pl.getMaxHealth()); pl.setFoodLevel(20); } }
                 for (UUID u : p2.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) { pl.setGameMode(GameMode.SURVIVAL); pl.teleport(partyArena.spawn2); pl.setHealth(pl.getMaxHealth()); pl.setFoodLevel(20); } }
@@ -186,54 +203,145 @@ public class PartyManager implements CommandExecutor, Listener {
     @EventHandler
     public void onDeath(PlayerDeathEvent e) {
         Player p = e.getEntity();
-        PartyMatch target = null;
-        for (PartyMatch m : matches) {
-            if (m.alive1.contains(p.getUniqueId()) || m.alive2.contains(p.getUniqueId())) { target = m; break; }
-        }
+        PartyMatch target = matchFor(p.getUniqueId());
         if (target == null) return;
         target.alive1.remove(p.getUniqueId());
         target.alive2.remove(p.getUniqueId());
         // set spectator + barrier
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!p.isOnline()) return;
             p.setGameMode(GameMode.SPECTATOR);
             p.getInventory().setItem(8, new ItemStack(Material.BARRIER));
         }, 1L);
-        // check win
-        if (target.alive1.isEmpty() || target.alive2.isEmpty()) {
-            finishMatch(target, target.alive1.isEmpty() ? target.party2 : target.party1);
-        }
+        settle(target, null);
     }
 
-    /** A player who leaves a party match loses it for their party. */
+    /** A player who leaves a party match counts as dead for their party. */
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         Player p = event.getPlayer();
-        PartyMatch target = null;
-        for (PartyMatch m : matches) {
-            if (m.alive1.contains(p.getUniqueId()) || m.alive2.contains(p.getUniqueId())) {
-                target = m;
-                break;
-            }
+        if (matchFor(p.getUniqueId()) != null) {
+            pendingSpawn.add(p.getUniqueId());
         }
-        if (target == null) return;
-        target.alive1.remove(p.getUniqueId());
-        target.alive2.remove(p.getUniqueId());
-        if (target.alive1.isEmpty() || target.alive2.isEmpty()) {
-            finishMatch(target, target.alive1.isEmpty() ? target.party2 : target.party1);
+        leaveMatch(p, p.getName() + " left the match");
+    }
+
+    /** A player who quit inside a match starts at spawn the next time. */
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Player p = event.getPlayer();
+        if (!pendingSpawn.remove(p.getUniqueId())) return;
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!p.isOnline()) return;
+            Location spawn = p.getWorld() == null ? null : p.getWorld().getSpawnLocation();
+            if (spawn != null) p.teleport(spawn);
+        }, 5L);
+    }
+
+    /**
+     * A teleport out of the arena leaves the match, the same way a teleport to
+     * spawn leaves a duel. Teleports to the two arena spawns are allowed.
+     */
+    @EventHandler
+    public void onTeleport(PlayerTeleportEvent event) {
+        Player p = event.getPlayer();
+        PartyMatch m = matchFor(p.getUniqueId());
+        if (m == null) return;
+        Location to = event.getTo();
+        if (to == null || to.getWorld() == null) return;
+        if (near(m.arena.spawn1, to) || near(m.arena.spawn2, to)) return;
+        if (m.arena.world != null && !m.arena.world.equals(to.getWorld().getName())) {
+            leaveMatch(p, p.getName() + " left the match");
+            return;
+        }
+        if (to.distance(to.getWorld().getSpawnLocation()) <= 5) {
+            leaveMatch(p, p.getName() + " left the match");
         }
     }
 
-    private void finishMatch(PartyMatch target, UUID winner) {
-        Player w = Bukkit.getPlayer(winner);
-        String wname = (w != null) ? w.getName() : "Party";
+    private boolean near(Location a, Location b) {
+        return a != null && b != null && a.getWorld() == b.getWorld() && a.distance(b) <= 3;
+    }
+
+    private PartyMatch matchFor(UUID uuid) {
+        if (uuid == null) return null;
+        for (PartyMatch m : matches) {
+            if (m.alive1.contains(uuid) || m.alive2.contains(uuid)) return m;
+        }
+        return null;
+    }
+
+    /**
+     * Removes one player from a party match: the other party gets the kill, and
+     * the match ends when one party has no players left.
+     */
+    public void leaveMatch(Player p, String reason) {
+        if (p == null) return;
+        PartyMatch m = matchFor(p.getUniqueId());
+        if (m == null) return;
+        boolean inParty1 = m.alive1.remove(p.getUniqueId());
+        m.alive2.remove(p.getUniqueId());
+        // The other party wins the fight against this player.
+        Set<UUID> winners = inParty1 ? new HashSet<>(m.alive2) : new HashSet<>(m.alive1);
+        if (!winners.contains(p.getUniqueId())) {
+            for (UUID u : winners) {
+                if (stats != null) stats.awardKill(u, p.getUniqueId());
+                if (plugin.getPlayerDataManager() != null) {
+                    plugin.getPlayerDataManager().recordKill(u, p.getUniqueId());
+                }
+            }
+            if (!winners.isEmpty()) plugin.requestSave();
+        }
+        settle(m, reason);
+    }
+
+    /** Ends the match when one party is empty. */
+    private void settle(PartyMatch m, String reason) {
+        boolean empty1 = m.alive1.isEmpty();
+        boolean empty2 = m.alive2.isEmpty();
+        if (!empty1 && !empty2) return;
+        UUID winner = null;
+        if (empty1 && !empty2) winner = m.party2;
+        if (empty2 && !empty1) winner = m.party1;
+        finishMatch(m, winner, reason);
+    }
+
+    private void finishMatch(PartyMatch target, UUID winner, String reason) {
         Party pp1 = parties.get(target.party1);
         Party pp2 = parties.get(target.party2);
-        if (pp1 != null) for (UUID u : pp1.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) pl.sendMessage(ChatColor.GOLD + wname + " party won the match!"); }
-        if (pp2 != null) for (UUID u : pp2.members) { Player pl = Bukkit.getPlayer(u); if (pl != null) pl.sendMessage(ChatColor.GOLD + wname + " party won the match!"); }
+        String wname = winner == null ? null
+                : (parties.containsKey(winner) ? Bukkit.getOfflinePlayer(winner).getName() : null);
+        String line = winner == null
+                ? ChatColor.GOLD + "The party match ended in a draw."
+                : ChatColor.GOLD + (wname == null ? "The other" : wname + "'s") + " party won the match!"
+                + (reason == null ? "" : ChatColor.GRAY + " (" + reason + ")");
+        Set<UUID> members = new HashSet<>();
+        if (pp1 != null) members.addAll(pp1.members);
+        if (pp2 != null) members.addAll(pp2.members);
+        members.addAll(target.alive1);
+        members.addAll(target.alive2);
+        for (UUID u : members) {
+            Player pl = Bukkit.getPlayer(u);
+            if (pl != null) pl.sendMessage(line);
+        }
         target.arena.inUse = false;
         matches.remove(target);
         // restore visibility
         for (Player pl : Bukkit.getOnlinePlayers()) for (Player other : Bukkit.getOnlinePlayers()) pl.showPlayer(plugin, other);
+        // Back to spawn in survival, without the leaver barrier.
+        World world = target.arena.world == null ? null : Bukkit.getWorld(target.arena.world);
+        if (world == null) world = Bukkit.getWorlds().isEmpty() ? null : Bukkit.getWorlds().get(0);
+        for (UUID u : members) {
+            Player pl = Bukkit.getPlayer(u);
+            if (pl == null) continue;
+            pl.setGameMode(GameMode.SURVIVAL);
+            if (pl.getInventory().getItem(8) != null
+                    && pl.getInventory().getItem(8).getType() == Material.BARRIER) {
+                pl.getInventory().setItem(8, null);
+            }
+            if (world != null) pl.teleport(world.getSpawnLocation());
+            pl.setHealth(pl.getMaxHealth()); pl.setFoodLevel(20);
+        }
     }
 
     /** True while this player is in a party vs party match. */

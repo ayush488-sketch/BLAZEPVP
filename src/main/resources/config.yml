@@ -35,6 +35,9 @@ anti-alt:
   max-accounts-per-ip: 2
   min-account-age-days: 3
   min-main-playtime-minutes: 60
+  # The check runs on every join, so waiting and logging in again
+  # does not hide an alt. An account that is old enough or has
+  # played long enough is never flagged.
 
 # ------------------------------------------------------------------------------
 # MODULE 4A: AFK ZONES & DAILY SHARDS (/daily)

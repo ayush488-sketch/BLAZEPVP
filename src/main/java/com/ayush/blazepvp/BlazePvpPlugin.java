@@ -186,7 +186,7 @@ public final class BlazePvpPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(pvpStatsManager, this);
         this.pvpDuelManager = new PvpDuelManager(this, arenaManager, kitManager, pvpStatsManager);
         this.ffaManager = new FfaManager(this, arenaManager, kitManager);
-        this.partyManager = new PartyManager(this, arenaManager);
+        this.partyManager = new PartyManager(this, arenaManager, pvpStatsManager);
         this.kitEditorManager = new KitEditorManager(this, kitManager);
         getServer().getPluginManager().registerEvents(kitEditorManager, this);
         this.kitsGuiManager = new KitsGuiManager(this, kitManager);

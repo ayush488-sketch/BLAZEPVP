@@ -36,6 +36,9 @@ public class SuspicionManager implements Listener {
     private final File file;
     private final Map<UUID, Suspect> suspects = new ConcurrentHashMap<>();
     private final Map<String, Set<UUID>> ipAccounts = new ConcurrentHashMap<>();
+    // When staff cleared an account, and when each IP last got a new account.
+    private final Map<UUID, Long> clearedAt = new ConcurrentHashMap<>();
+    private final Map<String, Long> ipUpdatedAt = new ConcurrentHashMap<>();
 
     public SuspicionManager(BlazePvpPlugin plugin) {
         this.plugin = plugin;
@@ -125,6 +128,9 @@ public class SuspicionManager implements Listener {
      * A new account is only flagged when the same IP already has an established
      * account (old enough or played enough). The username does not matter: the
      * link is the IP plus the UUID, the same way an IP ban catches every alt.
+     *
+     * The check runs on every join, not only on the very first one. Waiting a
+     * few days and logging in again must not hide an alt.
      */
     public void watchJoin(Player player) {
         if (!enabled()) {
@@ -136,16 +142,27 @@ public class SuspicionManager implements Listener {
             return;
         }
         UUID id = player.getUniqueId();
-        Set<UUID> accounts = ipAccounts.computeIfAbsent(ipKey(ip), key -> ConcurrentHashMap.newKeySet());
-        boolean known = accounts.contains(id);
-        accounts.add(id);
-        saveSoon();
-        if (known) {
-            // A normal player joining again. Never a suspect.
-            return;
+        String key = ipKey(ip);
+        Set<UUID> accounts = ipAccounts.computeIfAbsent(key, k -> ConcurrentHashMap.newKeySet());
+        if (accounts.add(id)) {
+            // This IP got a new account, which is new evidence for every old one.
+            ipUpdatedAt.put(key, System.currentTimeMillis());
+            saveSoon();
+        }
+        Long cleared = clearedAt.get(id);
+        if (cleared != null) {
+            Long updated = ipUpdatedAt.get(key);
+            if (updated == null || updated <= cleared) {
+                // Staff cleared this account and the IP has no new account since.
+                return;
+            }
         }
         int limit = Math.max(1, intOption("max-accounts-per-ip", 2));
         if (accounts.size() <= limit) {
+            return;
+        }
+        if (isEstablished(id)) {
+            // This account is old enough to be a real player, so it is not flagged.
             return;
         }
         UUID main = establishedAccount(accounts, id);
@@ -155,32 +172,42 @@ public class SuspicionManager implements Listener {
             return;
         }
         String mainName = Bukkit.getOfflinePlayer(main).getName();
-        flag(player, "new account " + player.getName() + " on the IP of "
-                + (mainName == null ? main.toString() : mainName)
-                + " (" + accounts.size() + " accounts on this IP)");
+        // A stable reason: joining again must not add score.
+        flag(player, "alt account on the IP of "
+                + (mainName == null ? main.toString() : mainName));
+    }
+
+    /** True when this account is old enough or played long enough to be a real player. */
+    private boolean isEstablished(UUID uuid) {
+        return established(Bukkit.getOfflinePlayer(uuid));
+    }
+
+    private boolean established(OfflinePlayer other) {
+        if (other == null) {
+            return false;
+        }
+        int minDays = intOption("min-account-age-days", 3);
+        int minMinutes = intOption("min-main-playtime-minutes", 60);
+        long firstPlayed = other.getFirstPlayed();
+        if (firstPlayed > 0L && (System.currentTimeMillis() - firstPlayed) / 86_400_000L >= minDays) {
+            return true;
+        }
+        long minutes = 0L;
+        try {
+            minutes = other.getStatistic(org.bukkit.Statistic.PLAY_ONE_MINUTE) / 1200L;
+        } catch (Throwable ignored) {
+        }
+        // At least one minute, so a just-joined account never counts as old.
+        return minutes >= Math.max(1L, minMinutes);
     }
 
     /** Finds one old account on the IP, which makes the new account likely an alt. */
     private UUID establishedAccount(Set<UUID> accounts, UUID joiner) {
-        int minDays = intOption("min-account-age-days", 3);
-        int minMinutes = intOption("min-main-playtime-minutes", 60);
-        long now = System.currentTimeMillis();
         for (UUID uuid : accounts) {
             if (uuid.equals(joiner)) {
                 continue;
             }
-            OfflinePlayer other = Bukkit.getOfflinePlayer(uuid);
-            long firstPlayed = other.getFirstPlayed();
-            if (firstPlayed <= 0L) {
-                continue;
-            }
-            long ageDays = (now - firstPlayed) / 86_400_000L;
-            long minutes = 0L;
-            try {
-                minutes = other.getStatistic(org.bukkit.Statistic.PLAY_ONE_MINUTE) / 1200L;
-            } catch (Throwable ignored) {
-            }
-            if (ageDays >= minDays || minutes >= minMinutes) {
+            if (established(Bukkit.getOfflinePlayer(uuid))) {
                 return uuid;
             }
         }
@@ -197,8 +224,17 @@ public class SuspicionManager implements Listener {
         return suspects.get(uuid);
     }
 
+    /**
+     * Removes the flags of one account. The account stays linked to its IP, so the
+     * link cannot be reset, but the same evidence will not flag it again. A new
+     * account on that IP is new evidence and can flag it again.
+     */
     public void clear(UUID uuid) {
+        if (uuid == null) {
+            return;
+        }
         suspects.remove(uuid);
+        clearedAt.put(uuid, System.currentTimeMillis());
         saveSoon();
     }
 
@@ -243,6 +279,21 @@ public class SuspicionManager implements Listener {
                 ipAccounts.put(ip, set);
             }
         }
+        ConfigurationSection updated = data.getConfigurationSection("ip-updated");
+        if (updated != null) {
+            for (String key : updated.getKeys(false)) {
+                ipUpdatedAt.put(key, updated.getLong(key));
+            }
+        }
+        ConfigurationSection cleared = data.getConfigurationSection("cleared");
+        if (cleared != null) {
+            for (String key : cleared.getKeys(false)) {
+                try {
+                    clearedAt.put(UUID.fromString(key), cleared.getLong(key));
+                } catch (Exception ignored) {
+                }
+            }
+        }
     }
 
     /** A safe YAML key for an IP address (dots would split the path). */
@@ -280,6 +331,8 @@ public class SuspicionManager implements Listener {
             // Dots in a YAML path would split the IP into nested keys.
             data.set("ips." + entry.getKey(), ids);
         }
+        ipUpdatedAt.forEach((key, time) -> data.set("ip-updated." + key, time));
+        clearedAt.forEach((uuid, time) -> data.set("cleared." + uuid, time));
         try {
             data.save(file);
         } catch (IOException exception) {

@@ -75,6 +75,10 @@ public class PvpDuelManager implements CommandExecutor, Listener {
             // Leaving a fight sends the player to spawn without the kit.
             Match match = matches.get(p.getUniqueId());
             if (match != null && match.active) forfeit(match, p);
+            PartyManager party = plugin.getPartyManager();
+            if (party != null) party.leaveMatch(p, p.getName() + " left the match");
+            FfaManager ffa = plugin.getFfaManager();
+            if (ffa != null) ffa.leave(p);
             kits.removeCurrentKit(p);
             Location spawn = spawnLocation(p);
             if (spawn != null) p.teleport(spawn);
@@ -270,11 +274,19 @@ public class PvpDuelManager implements CommandExecutor, Listener {
         Location to = e.getTo();
         if (to == null || to.getWorld() == null) return;
         // don't forfeit on respawn to arena spawns
-        if (m.arena.spawn1 != null && m.arena.spawn1.getWorld() == to.getWorld() && to.distance(m.arena.spawn1) <= 5) return;
-        if (m.arena.spawn2 != null && m.arena.spawn2.getWorld() == to.getWorld() && to.distance(m.arena.spawn2) <= 5) return;
-        Location spawn = to.getWorld().getSpawnLocation();
-        if (to.distance(spawn) > 5) return;
+        if (near(m.arena.spawn1, to) || near(m.arena.spawn2, to)) return;
+        // A teleport out of the arena world leaves the duel.
+        if (m.arena.world != null && !m.arena.world.equals(to.getWorld().getName())) {
+            forfeit(m, p);
+            return;
+        }
+        // A teleport to the world spawn leaves the duel.
+        if (to.distance(to.getWorld().getSpawnLocation()) > 5) return;
         forfeit(m, p);
+    }
+
+    private boolean near(Location a, Location b) {
+        return a != null && b != null && a.getWorld() == b.getWorld() && a.distance(b) <= 3;
     }
 
     @EventHandler
